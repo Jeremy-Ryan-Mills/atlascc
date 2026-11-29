@@ -1,0 +1,28 @@
+{
+  "adapter": "merlin.runtime.uniform_sparse_memory.UniformSparseByteMemory",
+  "adapter_source_sha256": "1d62f15db56d5ccab382559363b555db44cb87e2b28c8457ed024a916d306542",
+  "semantics": "uniform-default-byte-sparse-memory-cloned-reads-v1",
+  "default_byte": 205,
+  "page_bytes": 4096,
+  "torch_version": "2.11.0+cpu",
+  "unmaterialized_reads": "uniform-default-byte",
+  "writes": "detached-cpu-uint8-contiguous-snapshot",
+  "reads": "independent-cloned-cpu-uint8-tensor",
+  "page_reclamation": "all-bytes-equal-default-only",
+  "range_and_error_contract": "contiguous-sparse-byte-memory-v1",
+  "instruction_arithmetic": "unchanged-by-storage-adapter",
+  "schema": "merlin.uniform_sparse_byte_memory_qualification.v1",
+  "status": "passed",
+  "reference_source_sha256": "211081f8f356bccf397069de24f9fc328420b7589642c50f211565c0cfd78ca0",
+  "reference_class_sha256": "1e414909ca5137ff55ab52e9a16da00810778721be5e3518573799cd7a8ea75d",
+  "reference_execution": "verbatim-original-class-ast-with-original-torch-operations",
+  "checks": {
+    "randomized_cross_page": 256,
+    "zero_writes": 3,
+    "uniform_page_reclamation": 3,
+    "bounds_and_errors": 13,
+    "mutation_isolation": 4
+  },
+  "random_seed": 34019,
+  "tests_run": 8
+}

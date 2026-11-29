@@ -1,0 +1,11 @@
+# Source this file in bash after ./setup.sh to put atlascc and its tools on PATH in this shell.
+# It returns nonzero, and changes nothing, when setup has not finished.
+_atlascc_env=${ATLASCC_PREFIX:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/.atlascc}/env.sh
+if test -f "$_atlascc_env" && test -e "$(dirname -- "$_atlascc_env")/.done-setup"; then
+  source "$_atlascc_env"
+  unset _atlascc_env
+else
+  echo "atlascc: run ./setup.sh first" >&2
+  unset _atlascc_env
+  return 1 2> /dev/null || exit 1
+fi
