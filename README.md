@@ -1,3 +1,3 @@
-# Atlas Kernels
+# Atlas CC
 
-Kernels written for the [Atlas NPU](https://github.com/ucb-bar/atlas-npu).
+Compiler for the [Atlas NPU](https://github.com/ucb-bar/atlas-npu).
