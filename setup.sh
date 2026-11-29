@@ -216,6 +216,10 @@ export COMPOSED_MODEL_PYTHON=$(q "$C/bin/python") ATLAS_CHECKER_QUALIFICATION=$(
 export SPIKE=$(q "$S/bin/spike") SPIKE_INCLUDE=$(q "$S/include")
 export CARGO_HOME=$(q "$P/cargo") CARGO_NET_OFFLINE=true
 export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+# atlascc reads the pinned checkouts with git, which refuses repositories owned by another user, so trust them for a shared install.
+_atlascc_git=\${GIT_CONFIG_COUNT:-0}
+export GIT_CONFIG_KEY_\$_atlascc_git=safe.directory GIT_CONFIG_VALUE_\$_atlascc_git=$(q "$P/src/*") GIT_CONFIG_COUNT=\$((_atlascc_git + 1))
+unset _atlascc_git
 unset ATLAS_MODEL_CHECKER ATLAS_OOT_BIN_DIR ATLAS_ROOT MERLIN_NATIVE_SNAPSHOT
 EOF
 # The atlascc front door, tools/atlascc_front.py, run through a launcher whose paths are shell-quoted.
