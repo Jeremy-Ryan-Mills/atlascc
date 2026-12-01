@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atlascc"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["atlas-mlir[oot]"]
+
+[project.scripts]
+atlascc = "atlascc.cli:main"
+
+[tool.setuptools.package-data]
+"atlascc.runner" = ["atlas-soc.cfg", "openocd-builds.json"]

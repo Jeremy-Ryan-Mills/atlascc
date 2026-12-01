@@ -1,1 +1,6 @@
 .atlascc/
+__pycache__/
+*.pyc
+
+/build/
+/src/*.egg-info/

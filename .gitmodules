@@ -1,0 +1,21 @@
+[submodule "sources/atlas-mlir"]
+	path = sources/atlas-mlir
+	url = https://github.com/ucb-bar/atlas-mlir.git
+[submodule "sources/merlin"]
+	path = sources/merlin
+	url = https://github.com/reed-nicolas/merlin.git
+[submodule "sources/model2MLIR"]
+	path = sources/model2MLIR
+	url = https://github.com/reed-nicolas/model2MLIR.git
+[submodule "sources/atlas-torchao"]
+	path = sources/atlas-torchao
+	url = https://github.com/ucb-ee290c/atlas-torchao.git
+[submodule "sources/Baremetal-IDE"]
+	path = sources/Baremetal-IDE
+	url = https://github.com/ucb-bar/Baremetal-IDE.git
+[submodule "sources/npu_model"]
+	path = sources/npu_model
+	url = https://github.com/ucb-ee194-tapeout/npu_model.git
+[submodule "sources/riscv-isa-sim"]
+	path = sources/riscv-isa-sim
+	url = https://github.com/riscv-software-src/riscv-isa-sim.git

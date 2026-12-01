@@ -1,7 +1,21 @@
 # Source this file in bash after ./setup.sh to put atlascc and its tools on PATH in this shell.
 # It returns nonzero, and changes nothing, when setup has not finished.
-_atlascc_env=${ATLASCC_PREFIX:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/.atlascc}/env.sh
+_atlascc_base=${ATLASCC_PREFIX:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/.atlascc}
+_atlascc_env=$_atlascc_base/env.sh
+if [[ -L $_atlascc_base/.atlascc-manifest ]]; then
+  _atlascc_manifest=$(readlink -- "$_atlascc_base/.atlascc-manifest")
+  if [[ $_atlascc_manifest =~ ^install\.[[:alnum:]]{8}/manifest$ &&
+        ! -L $_atlascc_base/${_atlascc_manifest%/*} &&
+        ! -L $_atlascc_base/$_atlascc_manifest && -f $_atlascc_base/$_atlascc_manifest ]]; then
+    _atlascc_env=$_atlascc_base/${_atlascc_manifest%/*}/env.sh
+  else
+    _atlascc_env=
+  fi
+  unset _atlascc_manifest
+fi
+unset _atlascc_base
 if test -f "$_atlascc_env" && test -e "$(dirname -- "$_atlascc_env")/.done-setup"; then
+  unset ATLASCC_INSTALL_ROOT ATLASCC_INSTALLED_REVISION
   source "$_atlascc_env"
   unset _atlascc_env
 else

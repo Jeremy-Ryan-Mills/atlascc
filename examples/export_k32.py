@@ -6,7 +6,6 @@ It uses the pinned atlas-torchao exporter that setup.sh fetched. Every prerequis
 one is an error, never a skip.
 """
 import hashlib
-import importlib.util
 import inspect
 import json
 import sys
@@ -15,7 +14,7 @@ from pathlib import Path
 import torch
 from torch import nn
 
-from atlas_mlir.torchao import activate, source_root
+from atlas_mlir.torchao import activate
 
 PINNED_TORCH = "2.11.0+cpu"
 
@@ -33,26 +32,24 @@ def build32():
     return LinearRelu(32).to(torch.bfloat16)
 
 
-def load(name):
-    path = source_root() / "src/scripts/tile_flow" / f"{name}.py"
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def build64():
+    return LinearRelu(64).to(torch.bfloat16)
 
 
-def main(root):
+def main(root, width=32):
     if torch.__version__ != PINNED_TORCH:
         raise SystemExit(f"export_k32: needs torch {PINNED_TORCH}, found {torch.__version__}; run ./setup.sh")
     activate()
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
     torch.manual_seed(17)
-    cases = [(torch.randn(32, 32, dtype=torch.bfloat16, generator=torch.Generator().manual_seed(seed)),)
+    cases = [(torch.randn(32, width, dtype=torch.bfloat16, generator=torch.Generator().manual_seed(seed)),)
              for seed in (41, 42)]
-    from export_module import export_module  # temporary shim until the upstream module-factory API exists
+    from scripts.tile_flow.export_module import export_module
+    from scripts.tile_flow.make_bundle_manifest import main as make_bundle_manifest
 
-    result = export_module(build32, cases, cases, algo="atlas_v1_awq_tile_static", out_dir=root)
+    factory = {32: build32, 64: build64}[width]
+    result = export_module(factory, cases, cases, algo="atlas_v1_awq_tile_static", out_dir=root)
     manifest = json.loads((root / "export/manifest.json").read_text())
     fresh = json.loads((root / "fx/fresh_process_verification.json").read_text())
     fx_manifest = json.loads((root / "fx/fx_manifest.json").read_text())
@@ -63,16 +60,16 @@ def main(root):
         "capture names this export": fx_manifest["provenance"]["export_manifest_sha256"]
         == hashlib.sha256((root / "export/manifest.json").read_bytes()).hexdigest(),
         "factory source recorded": manifest["model"]["factory_source_sha256"]
-        == hashlib.sha256(inspect.getsource(build32).encode()).hexdigest(),
+        == hashlib.sha256(inspect.getsource(factory).encode()).hexdigest(),
     }
     failed = [name for name, ok in checks.items() if not ok]
     if failed:
         raise SystemExit("export_k32: failed " + ", ".join(failed))
-    load("make_bundle_manifest").main(root)
+    make_bundle_manifest(root)
     print(f"export_k32: wrote {root}")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         raise SystemExit(__doc__)
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) == 3 else 32)
