@@ -19,7 +19,7 @@ import tempfile
 import threading
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from atlascc import run as deployment_run
 from atlascc.runner import ddr, ddr_sim
@@ -82,6 +82,47 @@ class ScriptedBoard(ddr.Transport):
         self.cycles = cycles
         console.write(self.uart)
         return self.uart
+
+
+class IntakeTests(unittest.TestCase):
+    def test_success_uses_the_workers_finish_time_and_cpu_between_polls(self):
+        cycles = 10 / ddr_sim.CPU_SECONDS_PER_CYCLE
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'completed-launches').write_text('1 40 5\n')
+            for launches in (1, None):
+                deadline, cpu_limit = (140, 15) if launches else (100, 10)
+                for finish, cpu, error in ((deadline - 1, cpu_limit, None), (deadline + 1, cpu_limit, 'wall time'),
+                                           (deadline - 1, cpu_limit + 1, 'CPU')):
+                    with self.subTest(launches=launches, finish=finish, cpu=cpu):
+                        board = ddr_sim.SimulatedBoard.__new__(ddr_sim.SimulatedBoard)
+                        board.work, board.expected_launches = root, launches
+                        board.worker = Mock(pid=1, **{'poll.side_effect': [None, 0]})
+                        (root / 'result.json').write_text(json.dumps(dict(launches=1, finished_at=finish, cpu_seconds=cpu)))
+                        with patch.object(board, '_stop'), patch.object(ddr_sim, 'model_root'), \
+                                patch.object(ddr_sim, '_group_cpu', return_value=5), patch.object(ddr_sim.time, 'sleep'), \
+                                patch.object(ddr_sim.time, 'monotonic', side_effect=[0, deadline - 2, deadline + 2]):
+                            if error:
+                                with self.assertRaisesRegex(TransportError, error):
+                                    board.records(cycles, io.BytesIO(), 'ATLAS')
+                            else:
+                                self.assertEqual(board.records(cycles, io.BytesIO(), 'ATLAS'), b'')
+
+    def test_partial_launch_counts_refuse(self):
+        call = dict(placement='accelerator')
+        self.assertIsNone(ddr_sim._launch_count(dict(calls=[call, call])))
+        self.assertEqual(ddr_sim._launch_count(dict(calls=[dict(call, launches_per_invocation=2)])), 2)
+        with self.assertRaisesRegex(TransportError, 'partial accelerator launch schedule'):
+            ddr_sim._launch_count(dict(calls=[dict(call, launches_per_invocation=0), call]))
+
+    def test_invalid_simulator_cycle_budgets_refuse_before_polling(self):
+        board = ddr_sim.SimulatedBoard.__new__(ddr_sim.SimulatedBoard)
+        with patch.object(board, '_stop') as stop:
+            for cycles in (0, -1, float('inf'), float('nan'), True):
+                with self.subTest(cycles=cycles):
+                    with self.assertRaisesRegex(TransportError, 'positive and finite'):
+                        board.records(cycles, io.BytesIO(), 'ATLAS')
+            self.assertEqual(stop.call_count, 5)
 
 
 class ProtocolTests(unittest.TestCase):
@@ -231,10 +272,8 @@ class ProtocolTests(unittest.TestCase):
 
 class DeviceSpanTests(unittest.TestCase):
     def span(self, **deployment):
-        with tempfile.TemporaryDirectory() as root:
-            rows = dict(allocations=[dict(address=0x80002000, bytes=64)], inputs=[], outputs=[], provider={})
-            (Path(root) / 'manifest.json').write_text(json.dumps(dict(deployment=dict(rows, **deployment))))
-            return ddr_sim._device_span(Path(root))
+        rows = dict(allocations=[dict(address=0x80002000, bytes=64)], inputs=[], outputs=[], provider={})
+        return ddr_sim._device_span(dict(rows, **deployment))
 
     def test_a_resident_span_covers_the_arena_that_starts_where_the_window_ends(self):
         window = dict(address=0x80002000, bytes=0x10000)
@@ -268,7 +307,8 @@ class SimulatedBoardTests(unittest.TestCase):
         self.run = ddr.plan(self.bundle)
 
     def board(self, **faults):
-        board = FlakyBoard(self.out / 'simulated-board', self.bundle, self.run['board'], self.run['ddr'])
+        board = FlakyBoard(self.out / 'simulated-board', self.bundle, self.run['board'], self.run['ddr'],
+                           manifest_sha256=self.run['manifest_sha256'])
         for name, value in faults.items():
             setattr(board, name, value)
         self.addCleanup(board.close)

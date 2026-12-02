@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import struct
+from sys import float_info
 import time
 
 if __package__:
@@ -70,7 +71,7 @@ def _member(bundle, name):
     return path
 
 
-def verify_kit(bundle):
+def verify_kit(bundle, *, manifest=None):
     """Every SHA256SUMS member matches; returns the inventory names."""
     names = set()
     for line in _member(bundle, 'SHA256SUMS').read_text().splitlines():
@@ -78,7 +79,8 @@ def verify_kit(bundle):
         if name in names or Path(name).is_absolute() or '..' in Path(name).parts:
             raise ValueError('malformed kit inventory')
         names.add(name)
-        if _sha(_member(bundle, name).read_bytes()) != expected:
+        data = manifest if name == 'manifest.json' and manifest is not None else _member(bundle, name).read_bytes()
+        if _sha(data) != expected:
             raise ValueError('kit integrity mismatch: ' + name)
     return names
 
@@ -100,12 +102,17 @@ def tohost(raw):
     return None
 
 
+def valid_cycles(cycles):
+    return type(cycles) in (int, float) and 0 < cycles <= float_info.max
+
+
 def plan(bundle, elf='chip.elf', *, simulate=False):
     """The kit's checked run plan: board DDR, entry, load rows (chunks, then zero-fill tails), and hash ranges."""
-    names = verify_kit(bundle)
+    manifest_bytes = _member(bundle, 'manifest.json').read_bytes()
+    names = verify_kit(bundle, manifest=manifest_bytes)
     if not {'manifest.json', 'memory-plan.json'} <= names:
         raise ValueError('deployment is missing its manifest or memory plan; redeploy it')
-    manifest = json.loads(_member(bundle, 'manifest.json').read_text())
+    manifest = json.loads(manifest_bytes)
     f2_pmu = manifest['runner'].get('target') == 'f2-pmu'
     prefix = 'simulation/' if f2_pmu and simulate else ''
     loader_name = prefix + 'loader-manifest.json'
@@ -145,11 +152,18 @@ def plan(bundle, elf='chip.elf', *, simulate=False):
             raise ValueError(f'load at {row["address"]:#x} is outside board DDR')
     # A kit packaged before the budget was stated in cycles records only its seconds at its compiled clock.
     budget = manifest['platform_assumptions']
-    cycles = budget['timeout_cycles'] if 'timeout_cycles' in budget else round(budget['timeout_seconds'] * manifest['bench_facts']['core_clock_hz'])
+    cycles = budget.get('timeout_cycles') if 'timeout_cycles' in budget else (
+        budget['timeout_seconds'] * manifest['bench_facts']['core_clock_hz'])
+    if not valid_cycles(cycles):
+        raise ValueError('kit timeout cycle budget must be positive and finite')
+    if 'timeout_cycles' not in budget:
+        cycles = round(cycles)
+        if cycles == 0:
+            raise ValueError('kit timeout cycle budget must be positive and finite')
     return dict(board=loader['soc']['identity'], ddr=dict(address=base, bytes=size), entry=loader['entry'], rows=rows, raw=raw,
                 elf=prefix + elf, requires_f2=f2_pmu and not simulate,
                 tohost=tohost(raw), hash_ranges=manifest['deployment']['hash_ranges'], tag=manifest['runner']['record_tag'],
-                timeout_cycles=cycles)
+                timeout_cycles=cycles, manifest_sha256=_sha(manifest_bytes))
 
 
 class Journal:

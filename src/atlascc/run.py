@@ -212,7 +212,8 @@ def _board_ddr(out, *, simulate):
     try:
         from .runner.ddr_sim import SimulatedBoard
         target = ddr.plan(bundle, simulate=True)
-        board = SimulatedBoard(out / 'simulated-board', bundle, target['board'], target['ddr'])
+        board = SimulatedBoard(out / 'simulated-board', bundle, target['board'], target['ddr'],
+                               manifest_sha256=target['manifest_sha256'])
 
         def stop(number, frame):  # the finally below then stops the simulator and releases the board
             raise tcl_rpc.TransportError('run stopped by ' + signal.Signals(number).name)
