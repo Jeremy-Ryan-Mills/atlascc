@@ -1,11 +1,15 @@
 """Verify the installed compiler and its pinned exporter."""
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 from atlas_mlir.provenance import environment_record
 from atlas_mlir.torchao import activate
+from exporter import atlas_fx_ops
 
+if not Path(atlas_fx_ops.__file__).is_relative_to(sys.prefix):
+    raise SystemExit('atlas-torchao operators must be importable from the compiler installation')
 root = Path(os.environ['ATLASCC_SOURCE_ROOT'])
 atlas_source = Path(os.environ['ATLAS_ROOT'])
 revision = (atlas_source / 'SOURCE_REVISION').read_text().strip()

@@ -133,9 +133,14 @@ test -x "$S/bin/spike" && test -f "$S/include/riscv/extension.h" || die "Spike i
 
 # 4. Install the submodule capture stack without resolving upstream Git URLs.
 step "installing atlascc and its capture stack"
+exporter_source=$TMPDIR/atlas-torchao
+mkdir "$exporter_source"
+git -C "$SOURCES/atlas-torchao" archive "$(source_pin atlas-torchao)" -- . "${git_excludes[@]}" |
+  tar -xf - -C "$exporter_source"
 "$B/bin/python" -m venv "$P/venv"
 { pip_locked "$P/venv/bin/python" pip-compiler.txt &&
   "$P/venv/bin/python" -m pip install -q --no-deps --no-build-isolation -e "$SOURCES/merlin" -e "$SOURCES/model2MLIR" &&
+  "$P/venv/bin/python" -m pip install -q --no-deps --no-build-isolation "$exporter_source" &&
   "$P/venv/bin/python" -m pip install -q --no-deps "$WHEEL[oot]" &&
   "$P/venv/bin/python" -m pip install -q --no-deps --no-build-isolation "$HERE"; } >> "$LOG" 2>&1 \
   || die "installing atlascc failed; see $LOG"
