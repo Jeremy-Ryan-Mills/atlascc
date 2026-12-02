@@ -3,10 +3,10 @@
 	url = https://github.com/ucb-bar/atlas-mlir.git
 [submodule "sources/merlin"]
 	path = sources/merlin
-	url = https://github.com/reed-nicolas/merlin.git
+	url = https://github.com/ucb-bar/merlin.git
 [submodule "sources/model2MLIR"]
 	path = sources/model2MLIR
-	url = https://github.com/reed-nicolas/model2MLIR.git
+	url = https://github.com/ucb-bar/model2MLIR.git
 [submodule "sources/atlas-torchao"]
 	path = sources/atlas-torchao
 	url = https://github.com/ucb-ee290c/atlas-torchao.git
