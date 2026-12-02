@@ -124,6 +124,74 @@ class IntakeTests(unittest.TestCase):
                         board.records(cycles, io.BytesIO(), 'ATLAS')
             self.assertEqual(stop.call_count, 5)
 
+    def test_plan_requires_matching_inventoried_phase_groups(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            check = root / 'qualification/check.json'
+            check.parent.mkdir()
+            qualification = {'prefill': {'outputs': [0]}, 'decode': {'outputs': [1]}}
+            groups = {'prefill': [0], 'decode': [1]}
+            manifest = dict(runner={'record_tag': 'ATLAS'}, platform_assumptions={'timeout_cycles': 1},
+                            deployment={'hash_ranges': [{'index': 0}, {'index': 1}]})
+            image = bytes(64)
+            files = {'chip.elf': image, 'memory-plan.json': dict(schema='atlas.deployment_memory.v1',
+                        ddr={'address': 0, 'bytes': 64}, soc={'identity': 'test'}),
+                     'loader-manifest.json': dict(schema='atlas.loader_manifest.v1', entry=0, segments=[],
+                                                 image={'sha256': ddr._sha(image)}, soc={'identity': 'test'})}
+            for published, qualified, inventoried, result, error in (
+                    (groups, qualification, True, None, 'inventoried result'),
+                    (groups, qualification, True, {}, 'qualification digest'),
+                    (groups, qualification, True, {'exact_receipt_sha256': 'wrong'}, 'qualification digest differs'),
+                    (None, None, True, None, None),
+                    (groups, qualification, True, 'bound', None),
+                    (None, qualification, True, 'bound', 'inventoried qualification'),
+                    (groups, None, True, 'bound', 'inventoried qualification'),
+                    (groups, qualification, False, 'bound', 'inventoried qualification'),
+                    ({'prefill': [1], 'decode': [0]}, qualification, True, 'bound', 'inventoried qualification')):
+                if published is None:
+                    manifest.pop('phases', None)
+                else:
+                    manifest['phases'] = published
+                files['manifest.json'] = manifest
+                receipt = json.dumps({'phases': qualified} if qualified is not None else {}).encode()
+                files['qualification/check.json'] = receipt
+                if result is None:
+                    (root / 'result.json').unlink(missing_ok=True)
+                    files.pop('result.json', None)
+                else:
+                    files['result.json'] = {'exact_receipt_sha256': ddr._sha(receipt)} if result == 'bound' else result
+                sums = []
+                for name, value in files.items():
+                    data = value if isinstance(value, bytes) else json.dumps(value).encode()
+                    (root / name).write_bytes(data)
+                    if inventoried or name != 'qualification/check.json':
+                        sums.append(f'{ddr._sha(data)}  {name}\n')
+                (root / 'SHA256SUMS').write_text(''.join(sums))
+                with self.subTest(published=published, qualified=qualified, inventoried=inventoried, result=result):
+                    if error is None:
+                        self.assertEqual(ddr.plan(root)['phases'], published)
+                    else:
+                        with self.assertRaisesRegex(ValueError, error):
+                            ddr.plan(root)
+
+    def test_plan_checks_the_qualification_digest_even_without_phase_groups(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'qualification').mkdir()
+            files = {'manifest.json': b'{}', 'result.json': json.dumps(
+                {'exact_receipt_sha256': ddr._sha(b'{"phases":{}}')}).encode()}
+            for receipt, message in ((None, 'missing inventoried qualification'),
+                                     (b'{}', 'qualification digest differs')):
+                with self.subTest(receipt=receipt):
+                    if receipt is not None:
+                        files['qualification/check.json'] = receipt
+                    for name, data in files.items():
+                        (root / name).write_bytes(data)
+                    (root / 'SHA256SUMS').write_text(''.join(
+                        f'{ddr._sha(data)}  {name}\n' for name, data in files.items()))
+                    with self.assertRaisesRegex(ValueError, message):
+                        ddr.plan(root)
+
 
 class ProtocolTests(unittest.TestCase):
     def setUp(self):

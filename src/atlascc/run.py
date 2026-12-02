@@ -232,6 +232,8 @@ def _board_ddr(out, *, simulate):
                         raise Refusal('negative: completed without an output mismatch')
                 print(f'{name.upper()} {record["verdict"]} ({record["board"]["link"]} board) load '
                       + json.dumps(record['load'], sort_keys=True))
+                if phases := record.get('phases'):
+                    print(f'{name.upper()} PHASES ' + json.dumps(phases))
         finally:
             board.close()
             for number, handler in previous.items():

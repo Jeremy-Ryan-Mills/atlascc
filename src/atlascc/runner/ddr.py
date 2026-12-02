@@ -22,6 +22,9 @@ else:
     from tcl_rpc import TransportError
 
 
+QUALIFICATION = 'qualification/check.json'
+
+
 class Transport:
     """One board link. Each method raises TransportError when the link fails.
 
@@ -71,15 +74,18 @@ def _member(bundle, name):
     return path
 
 
-def verify_kit(bundle, *, manifest=None):
+def verify_kit(bundle, *, manifest=None, qualification=None, result=None):
     """Every SHA256SUMS member matches; returns the inventory names."""
+    bound = {'manifest.json': manifest, QUALIFICATION: qualification, 'result.json': result}
     names = set()
     for line in _member(bundle, 'SHA256SUMS').read_text().splitlines():
         expected, name = line.split('  ', 1)
         if name in names or Path(name).is_absolute() or '..' in Path(name).parts:
             raise ValueError('malformed kit inventory')
         names.add(name)
-        data = manifest if name == 'manifest.json' and manifest is not None else _member(bundle, name).read_bytes()
+        data = bound.get(name)
+        if data is None:
+            data = _member(bundle, name).read_bytes()
         if _sha(data) != expected:
             raise ValueError('kit integrity mismatch: ' + name)
     return names
@@ -109,7 +115,25 @@ def valid_cycles(cycles):
 def plan(bundle, elf='chip.elf', *, simulate=False):
     """The kit's checked run plan: board DDR, entry, load rows (chunks, then zero-fill tails), and hash ranges."""
     manifest_bytes = _member(bundle, 'manifest.json').read_bytes()
-    names = verify_kit(bundle, manifest=manifest_bytes)
+    qualification_path = safe_path(bundle / QUALIFICATION)
+    qualification = qualification_path.read_bytes() if qualification_path.is_file() else None
+    result_path = safe_path(bundle / 'result.json')
+    result_bytes = result_path.read_bytes() if result_path.is_file() else None
+    names = verify_kit(bundle, manifest=manifest_bytes, qualification=qualification, result=result_bytes)
+    if qualification is not None and QUALIFICATION not in names:
+        raise ValueError('missing inventoried qualification')
+    result = {}
+    if result_bytes is not None:
+        if 'result.json' not in names:
+            raise ValueError('missing inventoried result')
+        result = json.loads(result_bytes)
+        if not isinstance(result, dict):
+            raise ValueError('invalid inventoried result')
+        if 'exact_receipt_sha256' in result:
+            if qualification is None:
+                raise ValueError('missing inventoried qualification')
+            if _sha(qualification) != result['exact_receipt_sha256']:
+                raise ValueError('inventoried qualification digest differs from the packaged result')
     if not {'manifest.json', 'memory-plan.json'} <= names:
         raise ValueError('deployment is missing its manifest or memory plan; redeploy it')
     manifest = json.loads(manifest_bytes)
@@ -160,10 +184,29 @@ def plan(bundle, elf='chip.elf', *, simulate=False):
         cycles = round(cycles)
         if cycles == 0:
             raise ValueError('kit timeout cycle budget must be positive and finite')
+    checked = json.loads(qualification) if qualification is not None else {}
+    if not isinstance(checked, dict):
+        raise ValueError('invalid inventoried qualification')
+    groups = manifest.get('phases')
+    if 'phases' in manifest or 'phases' in checked:
+        if 'exact_receipt_sha256' not in result:
+            raise ValueError('phase groups require an inventoried result with a qualification digest')
+        qualified = checked.get('phases')
+        if (not isinstance(groups, dict) or not isinstance(qualified, dict)
+                or any(not isinstance(row, dict) or not isinstance(row.get('outputs'), list)
+                       or any(type(index) is not int for index in row['outputs']) for row in qualified.values())
+                or {name: row['outputs'] for name, row in qualified.items()} != groups):
+            raise ValueError('phase groups differ from the inventoried qualification')
+    ranges = manifest['deployment']['hash_ranges']
+    if groups is not None and (not isinstance(groups, dict) or groups.keys() != {'prefill', 'decode'}
+            or any(not isinstance(indices, list) or not indices
+                   or any(type(index) is not int for index in indices) for indices in groups.values())
+            or sorted(groups['prefill'] + groups['decode']) != sorted(row['index'] for row in ranges)):
+        raise ValueError('phase groups differ from the packaged outputs')
     return dict(board=loader['soc']['identity'], ddr=dict(address=base, bytes=size), entry=loader['entry'], rows=rows, raw=raw,
                 elf=prefix + elf, requires_f2=f2_pmu and not simulate,
-                tohost=tohost(raw), hash_ranges=manifest['deployment']['hash_ranges'], tag=manifest['runner']['record_tag'],
-                timeout_cycles=cycles, manifest_sha256=_sha(manifest_bytes))
+                tohost=tohost(raw), hash_ranges=ranges, tag=manifest['runner']['record_tag'],
+                phases=groups, timeout_cycles=cycles, manifest_sha256=_sha(manifest_bytes))
 
 
 class Journal:
@@ -267,7 +310,7 @@ def execute(bundle, transport, logs, *, negative=False, simulate=False):
             raise NumericalError(f'program exited with status {exit_word >> 1} (tohost {exit_word:#x})')
         if exit_word != 1:
             raise TransportError(f'tohost is {exit_word:#x}, not an exit word')
-    outputs, mismatch = [], None
+    outputs, mismatch, changed = [], None, set()
     for row in run['hash_ranges']:
         data = transport.read(row['address'], row['bytes'])
         (logs / f'output-{row["index"]}.bin').write_bytes(data)
@@ -275,13 +318,19 @@ def execute(bundle, transport, logs, *, negative=False, simulate=False):
             raise TransportError('DDR bytes differ from the UART hash: ' + row['id'])
         expected = _member(bundle, f'reference/output_{row["index"]:03d}.bin').read_bytes()
         outputs.append(dict(id=row['id'], sha256=_sha(data), expected_sha256=_sha(expected)))
-        if data != expected and mismatch is None:
-            mismatch = row['id']
+        if data != expected:
+            changed.add(row['index'])
+            mismatch = mismatch or row['id']
         evidence = f'negative/negative-evidence/output_{row["index"]:03d}.bin'
         if negative and data != _member(bundle, evidence).read_bytes():
             raise ValueError(f'negative output {row["id"]} differs from its packaged evidence')
     record = dict(elf=run['elf'], board=identity, load=counts, tohost=exit_word, outputs=outputs,
                   verdict='EXACT' if mismatch is None else 'MISMATCH')
+    if (groups := run['phases']) is not None:
+        if negative and not changed <= set(groups['decode']):
+            raise TransportError('decode mutation changed a prefill output')
+        record['phases'] = {name: 'MISMATCH' if changed.intersection(indices) else 'EXACT'
+                            for name, indices in groups.items()}
     (logs / 'run.json').write_text(json.dumps(record, indent=2) + '\n')
     if mismatch is not None:
         raise NumericalError('output differs from the kit reference: ' + mismatch)
