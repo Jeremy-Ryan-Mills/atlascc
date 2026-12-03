@@ -1,0 +1,10 @@
+{
+  "schema": "atlas.perf.workload",
+  "name": "tinyllama prefill+decode (TL100 deployment)",
+  "batch": 1,
+  "description": "The TinyLlama-1.1B-Chat application Merlin deployed on TL100: 32-token prefill writing a 64-slot static KV cache, then one decode step reading it. Both phases run in one deployment window (one merlin_deployment_run). Graphs: atlas-torchao native-FP8 exports (merlin out/experiments/atlas/tl100/tinyllama-cpu-order/deploy-source).",
+  "phases": [
+    {"name": "prefill", "graph": "${TINYLLAMA_GRAPHS}/prefill/model.pt2", "count": 1},
+    {"name": "decode", "graph": "${TINYLLAMA_GRAPHS}/decode/model.pt2", "count": 1}
+  ]
+}

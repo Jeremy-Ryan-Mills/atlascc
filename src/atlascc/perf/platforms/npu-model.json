@@ -1,0 +1,66 @@
+{
+  "schema": "atlas.platform",
+  "id": "npu-model",
+  "inherits": "tl100",
+  "name": "npu_model cycle model (DefaultHardwareConfig, DRAM curve backend)",
+  "kind": "model",
+  "summary": "ucb-ee194-tapeout/npu_model at b97b2f5 (the commit atlascc and Merlin pin): the RTL-matched cycle model of one Atlas tile. Compute timing follows the RTL; DRAM follows the Mess-style bandwidth-latency curve measured on the untethered VCS EE290SimConfig with DRAMSim2 DDR3 at 500 MHz. It does NOT model the tethered serial-TL path of TL100 or the board.",
+  "model": {
+    "repo": "ucb-ee194-tapeout/npu_model",
+    "commit": "b97b2f5a97e432141c4ef8504bec396651d77a8f",
+    "hardware_config": "DefaultHardwareConfig",
+    "dram_backend": "curve",
+    "curve": "npu_model/configs/memory_curves/ee290sim_vcs_probe.json"
+  },
+  "bitstream": null,
+  "facts": {
+    "dram.read_bytes_per_cycle": {
+      "value": 1.3632,
+      "unit": "B/cycle",
+      "status": "model",
+      "source": "npu_model ee290sim_vcs_probe.json: load peak 681.6 MB/s at frequencyGHz 0.5 (23.47 cycles per 32 B beat); npu_model/hardware/memory_backend.py"
+    },
+    "dram.write_bytes_per_cycle": {
+      "value": 1.477,
+      "unit": "B/cycle",
+      "status": "model",
+      "source": "npu_model ee290sim_vcs_probe.json: store peak 738.5 MB/s at frequencyGHz 0.5 (21.67 cycles per 32 B beat); npu_performance/roofline.py uses 1.477 as its DRAM ceiling"
+    },
+    "dram.read_lead_off_cycles": {
+      "value": 46,
+      "unit": "cycle",
+      "status": "model",
+      "source": "npu_model memory_backend.py curve backend lead-off per Get"
+    },
+    "dram.write_lead_off_cycles": {
+      "value": 42,
+      "unit": "cycle",
+      "status": "model",
+      "source": "npu_model memory_backend.py curve backend lead-off per Put"
+    }
+  },
+  "drop": [
+    "clock.serial_tl_hz",
+    "serial_tl.phit_bits",
+    "serial_tl.flit_bits",
+    "pmu.base",
+    "pmu.count",
+    "pmu.bits",
+    "dram.bytes",
+    "serial_tl.beat_bytes",
+    "serial_tl.read_efficiency",
+    "serial_tl.write_efficiency",
+    "serial_tl.tl_address_bits",
+    "serial_tl.tl_size_bits",
+    "serial_tl.tl_source_bits",
+    "serial_tl.tl_channels",
+    "serial_tl.flits_per_beat",
+    "serial_tl.phits_per_flit"
+  ],
+  "counters": "SimulationStatistics: cycles, total_instructions (S1 launches), per-EXU instructions and busy_cycles (busy = any operation in flight, including MXU push/pop and drain); optional per-cycle timeline (record_timeline). No PMU.",
+  "measurements": [],
+  "notes": [
+    "npu_model's core clock is not a parameter: the curve was measured at 500 MHz, and cycle counts are clock-free.",
+    "Use npu-model numbers as 'model' results, never as hardware measurements."
+  ]
+}

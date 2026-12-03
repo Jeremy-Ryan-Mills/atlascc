@@ -1,0 +1,334 @@
+{
+ "schema": "atlas.perf.npu_model.ceilings",
+ "evidence": "model",
+ "description": "npu_model's own machine peaks, per cycle. atlascc's npu-model platform is checked against them in tests/test_perf_platform.py; the RTL stays the truth.",
+ "npu_model": {
+  "repo": "ucb-ee194-tapeout/npu_model",
+  "commit": "b97b2f5a97e432141c4ef8504bec396651d77a8f",
+  "dirty": false
+ },
+ "hardware_config": "DefaultHardwareConfig",
+ "python": "3.14.8",
+ "python_build": "3.14.8 (main, Oct  3 2026, 01:04:31) [Clang 22.1.3 ]",
+ "command": "cd atlascc && UV_CACHE_DIR=.tmp/uv-cache UV_PYTHON_INSTALL_DIR=.tmp/uv-python UV_PROJECT_ENVIRONMENT=.tmp/npu-ceilings/venv TMPDIR=.tmp/npu-ceilings PYTHONDONTWRITEBYTECODE=1 uv run --project .tmp/plan-ref/npu_model --frozen --no-dev --managed-python python examples/perf/npu_model_stats.py --ceilings -o tests/fixtures/perf/npu-model-ceilings.json",
+ "memory": {
+  "backend": "curve",
+  "params": {
+   "curves": "ee290sim_vcs_probe.json"
+  },
+  "describe": "curve ee290sim_vcs_probe.json: 42-cycle lead-off, 23.5 cycles per 32 B beat loading, 21.7 storing",
+  "curve": "npu_model/configs/memory_curves/ee290sim_vcs_probe.json",
+  "frequency_ghz": 0.5,
+  "latency_mode": "unloaded",
+  "enforce_peak": true
+ },
+ "ceilings": {
+  "mxus": 2,
+  "mxu_flops": 4096.0,
+  "vpu_ops": 31.50769230769231,
+  "dram": 1.4769990737882062,
+  "vmem": 58.51428571428571
+ },
+ "values": {
+  "ceilings.mxus": {
+   "value": 2,
+   "unit": "MXU",
+   "source": "npu_performance/roofline.py:161 ceilings"
+  },
+  "ceilings.mxu_flops": {
+   "value": 4096.0,
+   "unit": "FLOP/cycle",
+   "source": "npu_performance/roofline.py:161 ceilings = mxus * matmul_flops / mxu.PORT_CYCLES"
+  },
+  "ceilings.vpu_ops": {
+   "value": 31.50769230769231,
+   "unit": "op/cycle",
+   "source": "npu_performance/roofline.py:161 ceilings = vpu_peak: fastest arithmetic mix, one per slot"
+  },
+  "ceilings.dram": {
+   "value": 1.4769990737882062,
+   "unit": "B/cycle",
+   "source": "npu_performance/roofline.py:161 ceilings = dram_bandwidth: curve peak over all read/write mixes"
+  },
+  "ceilings.vmem": {
+   "value": 58.51428571428571,
+   "unit": "B/cycle",
+   "source": "npu_performance/roofline.py:161 ceilings = register / vload + register / vstore latency"
+  },
+  "mxu.matmul_flops": {
+   "value": 65536,
+   "unit": "FLOP",
+   "source": "npu_performance/speed_of_light.py:142 matmul_flops (one 32x32x32 FP8 tile, 2 FLOP per MAC)"
+  },
+  "mxu.port_cycles": {
+   "value": 32,
+   "unit": "cycle",
+   "source": "npu_model/hardware/mxu.py:25 mxu.PORT_CYCLES"
+  },
+  "speed_of_light.mxu0_matmul_cycles": {
+   "value": 32.0,
+   "unit": "cycle",
+   "source": "npu_performance/speed_of_light.py:159 mxu_cycles (1024 vmatmul.mxu0, per matmul)"
+  },
+  "speed_of_light.mxu0_flops_per_cycle": {
+   "value": 2048.0,
+   "unit": "FLOP/cycle",
+   "source": "npu_performance/speed_of_light.py:159 mxu_cycles (matmul_flops / per-matmul charge of vmatmul.mxu0)"
+  },
+  "speed_of_light.mxu1_matmul_cycles": {
+   "value": 32.0,
+   "unit": "cycle",
+   "source": "npu_performance/speed_of_light.py:159 mxu_cycles (1024 vmatmul.mxu1, per matmul)"
+  },
+  "speed_of_light.mxu1_flops_per_cycle": {
+   "value": 2048.0,
+   "unit": "FLOP/cycle",
+   "source": "npu_performance/speed_of_light.py:159 mxu_cycles (matmul_flops / per-matmul charge of vmatmul.mxu1)"
+  },
+  "vpu.elements": {
+   "value": 1024,
+   "unit": "element",
+   "source": "npu_performance/roofline.py:128 vpu_elements (BF16 elements in a register pair)"
+  },
+  "vpu.issue_slots": {
+   "value": 2,
+   "unit": "slot",
+   "source": "npu_model/hardware/vpu.py:56 vpu.ISSUE_SLOTS"
+  },
+  "vpu.peak.one_slot": {
+   "value": 31.50769230769231,
+   "unit": "op/cycle",
+   "mix": [
+    "vsquare.bf16",
+    "vtanh.bf16"
+   ],
+   "members": [
+    "vcos.bf16",
+    "vcube.bf16",
+    "vexp.bf16",
+    "vexp2.bf16",
+    "vlog2.bf16",
+    "vrecip.bf16",
+    "vredmax.bf16",
+    "vredmin.bf16",
+    "vredsum.bf16",
+    "vrelu.bf16",
+    "vsin.bf16",
+    "vsqrt.bf16",
+    "vsquare.bf16",
+    "vtanh.bf16"
+   ],
+   "source": "npu_performance/speed_of_light.py:189 vpu_cycles (roofline.vpu_peak search over this class)"
+  },
+  "vpu.peak.two_input": {
+   "value": 15.753846153846155,
+   "unit": "op/cycle",
+   "mix": [
+    "vsub.bf16",
+    "vsub.bf16"
+   ],
+   "members": [
+    "vadd.bf16",
+    "vmaximum.bf16",
+    "vminimum.bf16",
+    "vmul.bf16",
+    "vsub.bf16"
+   ],
+   "source": "npu_performance/speed_of_light.py:189 vpu_cycles (roofline.vpu_peak search over this class)"
+  },
+  "vpu.peak.row_reduction": {
+   "value": 31.03030303030303,
+   "unit": "op/cycle",
+   "mix": [
+    "vredmin.row.bf16",
+    "vredmin.row.bf16"
+   ],
+   "members": [
+    "vredmax.row.bf16",
+    "vredmin.row.bf16",
+    "vredsum.row.bf16"
+   ],
+   "source": "npu_performance/speed_of_light.py:189 vpu_cycles (roofline.vpu_peak search over this class)"
+  },
+  "vpu.peak.row_sum": {
+   "value": 26.94736842105263,
+   "unit": "op/cycle",
+   "mix": [
+    "vredsum.row.bf16",
+    "vredsum.row.bf16"
+   ],
+   "members": [
+    "vredsum.row.bf16"
+   ],
+   "source": "npu_performance/speed_of_light.py:189 vpu_cycles (roofline.vpu_peak search over this class)"
+  },
+  "vpu.peak.column_reduction": {
+   "value": 15.875968992248062,
+   "unit": "op/cycle",
+   "mix": [
+    "vredmin.bf16",
+    "vredsum.bf16"
+   ],
+   "members": [
+    "vredmax.bf16",
+    "vredmin.bf16",
+    "vredsum.bf16"
+   ],
+   "source": "npu_performance/speed_of_light.py:189 vpu_cycles (roofline.vpu_peak search over this class)"
+  },
+  "vpu.instructions": {
+   "unit": "cycle",
+   "source": "npu_model/hardware/vpu.py:60 issue_cycles (VPU_OP_LATENCIES - 1; slots 2 = holds both)",
+   "value": {
+    "vadd.bf16": {
+     "issue_cycles": 65,
+     "slots": 2
+    },
+    "vcos.bf16": {
+     "issue_cycles": 65,
+     "slots": 1
+    },
+    "vcube.bf16": {
+     "issue_cycles": 65,
+     "slots": 1
+    },
+    "vexp.bf16": {
+     "issue_cycles": 65,
+     "slots": 1
+    },
+    "vexp2.bf16": {
+     "issue_cycles": 65,
+     "slots": 1
+    },
+    "vlog2.bf16": {
+     "issue_cycles": 65,
+     "slots": 1
+    },
+    "vmaximum.bf16": {
+     "issue_cycles": 65,
+     "slots": 2
+    },
+    "vminimum.bf16": {
+     "issue_cycles": 65,
+     "slots": 2
+    },
+    "vmul.bf16": {
+     "issue_cycles": 65,
+     "slots": 2
+    },
+    "vrecip.bf16": {
+     "issue_cycles": 65,
+     "slots": 1
+    },
+    "vredmax.bf16": {
+     "issue_cycles": 129,
+     "slots": 1
+    },
+    "vredmax.row.bf16": {
+     "issue_cycles": 33,
+     "slots": 2
+    },
+    "vredmin.bf16": {
+     "issue_cycles": 129,
+     "slots": 1
+    },
+    "vredmin.row.bf16": {
+     "issue_cycles": 33,
+     "slots": 2
+    },
+    "vredsum.bf16": {
+     "issue_cycles": 129,
+     "slots": 1
+    },
+    "vredsum.row.bf16": {
+     "issue_cycles": 38,
+     "slots": 2
+    },
+    "vrelu.bf16": {
+     "issue_cycles": 65,
+     "slots": 1
+    },
+    "vsin.bf16": {
+     "issue_cycles": 65,
+     "slots": 1
+    },
+    "vsqrt.bf16": {
+     "issue_cycles": 65,
+     "slots": 1
+    },
+    "vsquare.bf16": {
+     "issue_cycles": 65,
+     "slots": 1
+    },
+    "vsub.bf16": {
+     "issue_cycles": 65,
+     "slots": 2
+    },
+    "vtanh.bf16": {
+     "issue_cycles": 65,
+     "slots": 1
+    }
+   }
+  },
+  "lsu.register_bytes": {
+   "value": 1024,
+   "unit": "B",
+   "source": "npu_performance/roofline.py:123 register_bytes (mrf_depth * mrf_width)"
+  },
+  "lsu.vload_cycles": {
+   "value": 35,
+   "unit": "cycle",
+   "source": "npu_model/hardware/lsu.py:23 lsu.LSU_OP_LATENCIES['vload']"
+  },
+  "lsu.vload_bytes_per_cycle": {
+   "value": 29.257142857142856,
+   "unit": "B/cycle",
+   "source": "npu_performance/roofline.py:161 ceilings (register / npu_model/hardware/lsu.py:23 lsu.LSU_OP_LATENCIES['vload'])"
+  },
+  "lsu.vstore_cycles": {
+   "value": 35,
+   "unit": "cycle",
+   "source": "npu_model/hardware/lsu.py:23 lsu.LSU_OP_LATENCIES['vstore']"
+  },
+  "lsu.vstore_bytes_per_cycle": {
+   "value": 29.257142857142856,
+   "unit": "B/cycle",
+   "source": "npu_performance/roofline.py:161 ceilings (register / npu_model/hardware/lsu.py:23 lsu.LSU_OP_LATENCIES['vstore'])"
+  },
+  "dma.beat_bytes": {
+   "value": 32,
+   "unit": "B",
+   "source": "npu_model/hardware/config.py:63 HardwareConfig.dma_beat_bytes"
+  },
+  "dma.issue_bytes_per_cycle": {
+   "value": 32.0,
+   "unit": "B/cycle",
+   "source": "npu_performance/roofline.py:134 dram_bandwidth (fixed backend at one beat a cycle: the DMA engine cap)"
+  },
+  "dram.load_peak_bytes_per_cycle": {
+   "value": 1.3632218844984803,
+   "unit": "B/cycle",
+   "source": "npu_model/hardware/memory_backend.py:291 CurveMemoryBackend.curve_peak (100% reads) x dma_beat_bytes"
+  },
+  "dram.mixed_peak_bytes_per_cycle": {
+   "value": 1.4048780487804877,
+   "unit": "B/cycle",
+   "source": "npu_model/hardware/memory_backend.py:291 CurveMemoryBackend.curve_peak (50% reads) x dma_beat_bytes"
+  },
+  "dram.store_peak_bytes_per_cycle": {
+   "value": 1.4769990737882062,
+   "unit": "B/cycle",
+   "source": "npu_model/hardware/memory_backend.py:291 CurveMemoryBackend.curve_peak (0% reads) x dma_beat_bytes"
+  },
+  "dram.load_lead_off_cycles": {
+   "value": 46.0,
+   "unit": "cycle",
+   "source": "npu_model/hardware/memory_backend.py:279 CurveMemoryBackend.latency_at (0 bandwidth, 100% reads; the unloaded latency every beat pays)"
+  },
+  "dram.store_lead_off_cycles": {
+   "value": 42.0,
+   "unit": "cycle",
+   "source": "npu_model/hardware/memory_backend.py:279 CurveMemoryBackend.latency_at (0 bandwidth, 0% reads; the unloaded latency every beat pays)"
+  }
+ }
+}
