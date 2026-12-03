@@ -1,0 +1,809 @@
+{
+ "schema": "atlas.perf.trace",
+ "platform": "tl100",
+ "check": "pass",
+ "problems": [],
+ "windows": [
+  {
+   "first": 0,
+   "next": 32,
+   "start": 2496125193,
+   "end": 6930527105,
+   "cycles": 4434401912,
+   "last_call": 31,
+   "device_calls": 9,
+   "host_calls": 23,
+   "device_macs": 1417674752,
+   "issued_macs": 1417674752,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.00015610312590898955,
+   "hfu": 0.00015610312590898955
+  },
+  {
+   "first": 32,
+   "next": 64,
+   "start": 6930527105,
+   "end": 11745190393,
+   "cycles": 4814663288,
+   "last_call": 63,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 1551892480,
+   "issued_macs": 1551892480,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.00015738587616056777,
+   "hfu": 0.00015738587616056777
+  },
+  {
+   "first": 64,
+   "next": 96,
+   "start": 11745190393,
+   "end": 16136890769,
+   "cycles": 4391700376,
+   "last_call": 95,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 1434451968,
+   "issued_macs": 1434451968,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.00015948629005468383,
+   "hfu": 0.00015948629005468383
+  },
+  {
+   "first": 96,
+   "next": 128,
+   "start": 16136890769,
+   "end": 20576431215,
+   "cycles": 4439540446,
+   "last_call": 127,
+   "device_calls": 9,
+   "host_calls": 23,
+   "device_macs": 1417674752,
+   "issued_macs": 1417674752,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.00015592244477098744,
+   "hfu": 0.00015592244477098744
+  },
+  {
+   "first": 128,
+   "next": 160,
+   "start": 20576431215,
+   "end": 25009640012,
+   "cycles": 4433208797,
+   "last_call": 159,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 1434451968,
+   "issued_macs": 1434451968,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.00015799300959476104,
+   "hfu": 0.00015799300959476104
+  },
+  {
+   "first": 160,
+   "next": 192,
+   "start": 25009640012,
+   "end": 29360597619,
+   "cycles": 4350957607,
+   "last_call": 191,
+   "device_calls": 9,
+   "host_calls": 23,
+   "device_macs": 1417674752,
+   "issued_macs": 1417674752,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.00015909693049785673,
+   "hfu": 0.00015909693049785673
+  },
+  {
+   "first": 192,
+   "next": 224,
+   "start": 29360597619,
+   "end": 33796779259,
+   "cycles": 4436181640,
+   "last_call": 223,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 1421869056,
+   "issued_macs": 1421869056,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.00015650215801352985,
+   "hfu": 0.00015650215801352985
+  },
+  {
+   "first": 224,
+   "next": 256,
+   "start": 33796779259,
+   "end": 38166555558,
+   "cycles": 4369776299,
+   "last_call": 255,
+   "device_calls": 9,
+   "host_calls": 23,
+   "device_macs": 1417674752,
+   "issued_macs": 1417674752,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.0001584117704511354,
+   "hfu": 0.0001584117704511354
+  },
+  {
+   "first": 256,
+   "next": 288,
+   "start": 38166555558,
+   "end": 42616486213,
+   "cycles": 4449930655,
+   "last_call": 287,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 1421869056,
+   "issued_macs": 1421869056,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.00015601861103608592,
+   "hfu": 0.00015601861103608592
+  },
+  {
+   "first": 288,
+   "next": 320,
+   "start": 42616486213,
+   "end": 46932075184,
+   "cycles": 4315588971,
+   "last_call": 319,
+   "device_calls": 9,
+   "host_calls": 23,
+   "device_macs": 1417674752,
+   "issued_macs": 1417674752,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.0001604008177450688,
+   "hfu": 0.0001604008177450688
+  },
+  {
+   "first": 320,
+   "next": 352,
+   "start": 46932075184,
+   "end": 51708343088,
+   "cycles": 4776267904,
+   "last_call": 351,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 1551892480,
+   "issued_macs": 1551892480,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.0001586510671575595,
+   "hfu": 0.0001586510671575595
+  },
+  {
+   "first": 352,
+   "next": 384,
+   "start": 51708343088,
+   "end": 57023989505,
+   "cycles": 5315646417,
+   "last_call": 383,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 1786773504,
+   "issued_macs": 1786773504,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.00016412829815200253,
+   "hfu": 0.00016412829815200253
+  },
+  {
+   "first": 384,
+   "next": 416,
+   "start": 57023989505,
+   "end": 61561779016,
+   "cycles": 4537789511,
+   "last_call": 415,
+   "device_calls": 9,
+   "host_calls": 23,
+   "device_macs": 1417674752,
+   "issued_macs": 1417674752,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.00015254652035357486,
+   "hfu": 0.00015254652035357486
+  },
+  {
+   "first": 416,
+   "next": 448,
+   "start": 61561779016,
+   "end": 66891319540,
+   "cycles": 5329540524,
+   "last_call": 447,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 1786773504,
+   "issued_macs": 1786773504,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.00016370041583719836,
+   "hfu": 0.00016370041583719836
+  },
+  {
+   "first": 448,
+   "next": 480,
+   "start": 66891319540,
+   "end": 72296342267,
+   "cycles": 5405022727,
+   "last_call": 479,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 1786773504,
+   "issued_macs": 1786773504,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.00016141430740740714,
+   "hfu": 0.00016141430740740714
+  },
+  {
+   "first": 480,
+   "next": 512,
+   "start": 72296342267,
+   "end": 76735730960,
+   "cycles": 4439388693,
+   "last_call": 511,
+   "device_calls": 9,
+   "host_calls": 23,
+   "device_macs": 1417674752,
+   "issued_macs": 1417674752,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.0001559277747162564,
+   "hfu": 0.0001559277747162564
+  },
+  {
+   "first": 512,
+   "next": 544,
+   "start": 76735730960,
+   "end": 81438327999,
+   "cycles": 4702597039,
+   "last_call": 543,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 1551892480,
+   "issued_macs": 1551892480,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.00016113649409372666,
+   "hfu": 0.00016113649409372666
+  },
+  {
+   "first": 544,
+   "next": 576,
+   "start": 81438327999,
+   "end": 85864531623,
+   "cycles": 4426203624,
+   "last_call": 575,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 1434451968,
+   "issued_macs": 1434451968,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.0001582430587246747,
+   "hfu": 0.0001582430587246747
+  },
+  {
+   "first": 576,
+   "next": 608,
+   "start": 85864531623,
+   "end": 90179407745,
+   "cycles": 4314876122,
+   "last_call": 607,
+   "device_calls": 9,
+   "host_calls": 23,
+   "device_macs": 1417674752,
+   "issued_macs": 1417674752,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.0001604273171298242,
+   "hfu": 0.0001604273171298242
+  },
+  {
+   "first": 608,
+   "next": 640,
+   "start": 90179407745,
+   "end": 94655487762,
+   "cycles": 4476080017,
+   "last_call": 639,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 1434451968,
+   "issued_macs": 1434451968,
+   "phases": [
+    "prefill"
+   ],
+   "window_mfu_device_macs": 0.0001564797763533815,
+   "hfu": 0.0001564797763533815
+  },
+  {
+   "first": 640,
+   "next": 672,
+   "start": 94655487762,
+   "end": 181813088906,
+   "cycles": 87157601144,
+   "last_call": 671,
+   "device_calls": 9,
+   "host_calls": 23,
+   "device_macs": 1255145472,
+   "issued_macs": 1417674752,
+   "phases": [
+    "prefill",
+    "decode"
+   ],
+   "window_mfu_device_macs": 7.031675860232072e-06,
+   "hfu": 7.942210328349007e-06
+  },
+  {
+   "first": 672,
+   "next": 704,
+   "start": 181813088906,
+   "end": 184488654201,
+   "cycles": 2675565295,
+   "last_call": 703,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 44433408,
+   "issued_macs": 1421869056,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.108940581844406e-06,
+   "hfu": 0.000259486098619021
+  },
+  {
+   "first": 704,
+   "next": 736,
+   "start": 184488654201,
+   "end": 187166197598,
+   "cycles": 2677543397,
+   "last_call": 735,
+   "device_calls": 9,
+   "host_calls": 23,
+   "device_macs": 44302336,
+   "issued_macs": 1417674752,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.079047392560339e-06,
+   "hfu": 0.00025852951656193083
+  },
+  {
+   "first": 736,
+   "next": 768,
+   "start": 187166197598,
+   "end": 189842614407,
+   "cycles": 2676416809,
+   "last_call": 767,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 44433408,
+   "issued_macs": 1421869056,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.106360686064574e-06,
+   "hfu": 0.0002594035419540664
+  },
+  {
+   "first": 768,
+   "next": 800,
+   "start": 189842614407,
+   "end": 192497812468,
+   "cycles": 2655198061,
+   "last_call": 799,
+   "device_calls": 9,
+   "host_calls": 23,
+   "device_macs": 44302336,
+   "issued_macs": 1417674752,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.147038188124077e-06,
+   "hfu": 0.00026070522201997046
+  },
+  {
+   "first": 800,
+   "next": 832,
+   "start": 192497812468,
+   "end": 195398609133,
+   "cycles": 2900796665,
+   "last_call": 831,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 48496640,
+   "issued_macs": 1551892480,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.16327469129933e-06,
+   "hfu": 0.0002612247901215786
+  },
+  {
+   "first": 832,
+   "next": 864,
+   "start": 195398609133,
+   "end": 198731822861,
+   "cycles": 3333213728,
+   "last_call": 863,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 55836672,
+   "issued_macs": 1786773504,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.17949349331373e-06,
+   "hfu": 0.00026174379178603934
+  },
+  {
+   "first": 864,
+   "next": 896,
+   "start": 198731822861,
+   "end": 201394325298,
+   "cycles": 2662502437,
+   "last_call": 895,
+   "device_calls": 9,
+   "host_calls": 23,
+   "device_macs": 44302336,
+   "issued_macs": 1417674752,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.124687399112416e-06,
+   "hfu": 0.0002599899967715973
+  },
+  {
+   "first": 896,
+   "next": 928,
+   "start": 201394325298,
+   "end": 204732983515,
+   "cycles": 3338658217,
+   "last_call": 927,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 55836672,
+   "issued_macs": 1786773504,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.16615485262174e-06,
+   "hfu": 0.0002613169552838957
+  },
+  {
+   "first": 928,
+   "next": 960,
+   "start": 204732983515,
+   "end": 208070588285,
+   "cycles": 3337604770,
+   "last_call": 959,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 55836672,
+   "issued_macs": 1786773504,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.16873233315759e-06,
+   "hfu": 0.0002613994346610429
+  },
+  {
+   "first": 960,
+   "next": 992,
+   "start": 208070588285,
+   "end": 210732843689,
+   "cycles": 2662255404,
+   "last_call": 991,
+   "device_calls": 9,
+   "host_calls": 23,
+   "device_macs": 44302336,
+   "issued_macs": 1417674752,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.125441295939614e-06,
+   "hfu": 0.00026001412147006765
+  },
+  {
+   "first": 992,
+   "next": 1024,
+   "start": 210732843689,
+   "end": 213641206897,
+   "cycles": 2908363208,
+   "last_call": 1023,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 48496640,
+   "issued_macs": 1551892480,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.142036708091928e-06,
+   "hfu": 0.0002605451746589417
+  },
+  {
+   "first": 1024,
+   "next": 1056,
+   "start": 213641206897,
+   "end": 216332602792,
+   "cycles": 2691395895,
+   "last_call": 1055,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 44826624,
+   "issued_macs": 1434451968,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.132582813499462e-06,
+   "hfu": 0.00026024265003198277
+  },
+  {
+   "first": 1056,
+   "next": 1088,
+   "start": 216332602792,
+   "end": 218995481487,
+   "cycles": 2662878695,
+   "last_call": 1087,
+   "device_calls": 9,
+   "host_calls": 23,
+   "device_macs": 44302336,
+   "issued_macs": 1417674752,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.123539401407092e-06,
+   "hfu": 0.00025995326084502694
+  },
+  {
+   "first": 1088,
+   "next": 1120,
+   "start": 218995481487,
+   "end": 221714639213,
+   "cycles": 2719157726,
+   "last_call": 1119,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 44826624,
+   "issued_macs": 1434451968,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.049551444078313e-06,
+   "hfu": 0.000257585646210506
+  },
+  {
+   "first": 1120,
+   "next": 1152,
+   "start": 221714639213,
+   "end": 224393187214,
+   "cycles": 2678548001,
+   "last_call": 1151,
+   "device_calls": 9,
+   "host_calls": 23,
+   "device_macs": 44302336,
+   "issued_macs": 1417674752,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.076017301882954e-06,
+   "hfu": 0.00025843255366025453
+  },
+  {
+   "first": 1152,
+   "next": 1184,
+   "start": 224393187214,
+   "end": 227070989427,
+   "cycles": 2677802213,
+   "last_call": 1183,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 44433408,
+   "issued_macs": 1421869056,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.10216673011615e-06,
+   "hfu": 0.0002592693353637168
+  },
+  {
+   "first": 1184,
+   "next": 1216,
+   "start": 227070989427,
+   "end": 229743203877,
+   "cycles": 2672214450,
+   "last_call": 1215,
+   "device_calls": 9,
+   "host_calls": 23,
+   "device_macs": 44302336,
+   "issued_macs": 1417674752,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.0951586800977e-06,
+   "hfu": 0.0002590450777631264
+  },
+  {
+   "first": 1216,
+   "next": 1248,
+   "start": 229743203877,
+   "end": 232415792450,
+   "cycles": 2672588573,
+   "last_call": 1247,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 44433408,
+   "issued_macs": 1421869056,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.117972298162632e-06,
+   "hfu": 0.00025977511354120423
+  },
+  {
+   "first": 1248,
+   "next": 1280,
+   "start": 232415792450,
+   "end": 235081547344,
+   "cycles": 2665754894,
+   "last_call": 1279,
+   "device_calls": 9,
+   "host_calls": 23,
+   "device_macs": 44302336,
+   "issued_macs": 1417674752,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.11477456111537e-06,
+   "hfu": 0.0002596727859556918
+  },
+  {
+   "first": 1280,
+   "next": 1312,
+   "start": 235081547344,
+   "end": 237989542448,
+   "cycles": 2907995104,
+   "last_call": 1311,
+   "device_calls": 10,
+   "host_calls": 22,
+   "device_macs": 48496640,
+   "issued_macs": 1551892480,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 8.143067355040499e-06,
+   "hfu": 0.00026057815536129596
+  },
+  {
+   "first": 1312,
+   "next": null,
+   "start": 237989542448,
+   "end": 323857083299,
+   "cycles": 85867540851,
+   "last_call": 1320,
+   "device_calls": 3,
+   "host_calls": 6,
+   "device_macs": 34603008,
+   "issued_macs": 1107296256,
+   "phases": [
+    "decode"
+   ],
+   "window_mfu_device_macs": 1.9676818309398729e-07,
+   "hfu": 6.296581859007593e-06
+  }
+ ],
+ "phases": {
+  "prefill": {
+   "windows": 20,
+   "calls": 640,
+   "cycles": 92159362569,
+   "device_macs": 29938941952,
+   "issued_macs": 29938941952,
+   "first_call": 0,
+   "last_call": 639,
+   "window_mfu_device_macs": 0.00015862331935135717,
+   "hfu": 0.00015862331935135717
+  },
+  "prefill+decode": {
+   "windows": 1,
+   "calls": 32,
+   "cycles": 87157601144,
+   "device_macs": 1255145472,
+   "issued_macs": 1417674752,
+   "first_call": 640,
+   "last_call": 671,
+   "window_mfu_device_macs": 7.031675860232072e-06,
+   "hfu": 7.942210328349007e-06
+  },
+  "decode": {
+   "windows": 21,
+   "calls": 649,
+   "cycles": 142043994393,
+   "device_macs": 969408512,
+   "issued_macs": 31021072384,
+   "first_call": 672,
+   "last_call": 1320,
+   "window_mfu_device_macs": 3.332376015070206e-06,
+   "hfu": 0.00010663603248224659
+  },
+  "all windows": {
+   "windows": 42,
+   "calls": 1321,
+   "cycles": 321360958106,
+   "device_macs": 32163495936,
+   "issued_macs": 62377689088,
+   "first_call": 0,
+   "last_call": 1320,
+   "window_mfu_device_macs": 4.886975721182598e-05,
+   "hfu": 9.477771095626857e-05
+  }
+ },
+ "complete": true,
+ "status": 0,
+ "cycles": 321361071413,
+ "stages": {
+  "MAIN": 40789,
+  "WINDOW_CLEARED": 2495995952,
+  "BOUND": 2496012749,
+  "PROGRAM_RETURNED": 323857083299,
+  "HASH_AND_PMU": 323857090040
+ },
+ "kind": "measured cycles (guest rdcycle at region markers) x analytical MACs (FX graph of the calls in each window)",
+ "rate": "window_mfu_device_macs = device MACs / (P x window cycles): device work over windows that include the host calls between them (formerly mfu_device)",
+ "receipt": {
+  "tool": {
+   "name": "atlascc.perf",
+   "version": null,
+   "commit": "c9ee4b8ecd8c10627a5e328983a6db81d12d487c",
+   "dirty": true
+  },
+  "created_utc": "2026-12-02T21:48:42Z",
+  "command": "atlascc/src/atlascc/perf/__main__.py trace --deployment artifacts/tinyllama-tl100-tiles/compiled --program merlin/out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/program.json --graphs merlin/out/experiments/atlas/tl100/tinyllama-cpu-order/deploy-source/prefill/model.pt2 merlin/out/experiments/atlas/tl100/tinyllama-cpu-order/deploy-source/decode/model.pt2 --uart artifacts/tinyllama-tl100-tiles/runs/tl100-20261202/uart.log -o .tmp/results-regen3/tinyllama-trace.json",
+  "inputs": [
+   {
+    "path": "artifacts/tinyllama-tl100-tiles/runs/tl100-20261202/uart.log",
+    "sha256": "738005aadf7b74f4bd85b2ee4fd426732f55ee6db7daad6932ff89cca1efc91e"
+   },
+   {
+    "path": "merlin/out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/program.json",
+    "sha256": "e45c64208fa31eb01a0dcccf67aec0f448f02e5fd0c1c588573cb65a7fe0fbb6"
+   },
+   {
+    "path": "merlin/out/experiments/atlas/tl100/tinyllama-cpu-order/deploy-source/prefill/model.pt2",
+    "sha256": "124522482aa62efa9a16e4146e206c20afd1cb50d9d79196f088e997b950304a"
+   },
+   {
+    "path": "merlin/out/experiments/atlas/tl100/tinyllama-cpu-order/deploy-source/decode/model.pt2",
+    "sha256": "ccec93b500e2264ba335292744c23d43f72ee6f3c0a6257beb134e2515be2657"
+   }
+  ]
+ }
+}

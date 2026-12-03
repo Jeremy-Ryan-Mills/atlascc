@@ -1,0 +1,11 @@
+{
+ "schema": "atlas.perf.run",
+ "platform": "tl100",
+ "source": "firesim-fpga",
+ "date": "2026-12-01",
+ "exit_status": 0,
+ "bitstream": "agfi-01801609946571cda",
+ "hw_config": "penguin26_rpmu_tethered_tl100_frfcfs_f2",
+ "elf_sha256": "984a960d4da72aecea847c26cb76df7559e554e715752500f5c34d8b67245629",
+ "results": "out/experiments/atlas/tl100/f2-ddr-k64"
+}

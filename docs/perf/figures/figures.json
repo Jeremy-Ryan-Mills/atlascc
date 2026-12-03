@@ -1,0 +1,586 @@
+{
+ "schema": "atlas.perf.figures",
+ "kinds": {
+  "analytical": "exact counts and RTL-derived peaks and roofs; a bound, not a run",
+  "measured": "cycles or PMU counters of a TL100 FireSim run",
+  "estimated": "depends on an estimate",
+  "reference": "at an observed rate that is a lower bound on the sustained bandwidth; not a bound",
+  "model-param": "a bound on a model parameter (npu_model's DRAM curve)"
+ },
+ "figures": {
+  "roofline": {
+   "files": "01-roofline-{slide,paper}.png",
+   "title": "Every model phase is bound by the serial link",
+   "values": [
+    {
+     "label": "TinyLlama prefill",
+     "value": 56.733795789763924,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 6.051604884241486
+    },
+    {
+     "label": "TinyLlama decode",
+     "value": 1.888375874093349,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 0.20142675990329056
+    },
+    {
+     "label": "SmolVLA prefix",
+     "value": 992.8802854721077,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 105.90723045035817
+    },
+    {
+     "label": "SmolVLA denoise step",
+     "value": 103.81833375567442,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 11.073955600605272
+    },
+    {
+     "label": "SmolVLA inference",
+     "value": 279.2553608200254,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 29.78723848746937
+    },
+    {
+     "label": "TinyLlama run, device rate",
+     "value": 16.147665580890337,
+     "unit": "FLOP/B",
+     "kind": "measured",
+     "traffic": "measured",
+     "gflops": 0.8687811177404715
+    }
+   ]
+  },
+  "ladder": {
+   "files": "02-ladder-{slide,paper}.png",
+   "title": "From peak to achieved: TinyLlama on TL100",
+   "values": [
+    {
+     "label": "Peak, both MXUs",
+     "value": 1.0,
+     "unit": "ratio of both-MXU peak",
+     "kind": "analytical",
+     "cause": null
+    },
+    {
+     "label": "Compute-only bound",
+     "value": 0.485107421875,
+     "unit": "ratio of both-MXU peak",
+     "kind": "analytical",
+     "cause": "tile padding"
+    },
+    {
+     "label": "Serial-link bound, workload",
+     "value": 0.0015271777232319461,
+     "unit": "ratio of both-MXU peak",
+     "kind": "analytical",
+     "cause": "serial-link bandwidth, ideal traffic"
+    },
+    {
+     "label": "HFU (issued MACs over C)",
+     "value": 9.477767753909688e-05,
+     "unit": "ratio of both-MXU peak",
+     "kind": "measured",
+     "cause": "implementation: host time, one MXU"
+    },
+    {
+     "label": "MFU (model MACs over C)",
+     "value": 4.906889291433357e-05,
+     "unit": "ratio of both-MXU peak",
+     "kind": "measured",
+     "cause": "padding inside issued tiles"
+    }
+   ]
+  },
+  "batch": {
+   "files": "03-batch-{slide,paper}.png",
+   "title": "Batching raises intensity, but not past the ridge",
+   "values": [
+    {
+     "label": "TinyLlama decode, 512 context B=1",
+     "value": 2.0658390976544063,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 0.22035617041647002
+    },
+    {
+     "label": "TinyLlama decode, 512 context B=4",
+     "value": 7.997286400544863,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 0.8530438827247855
+    },
+    {
+     "label": "TinyLlama decode, 512 context B=16",
+     "value": 28.339197569828283,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 3.0228477407816836
+    },
+    {
+     "label": "TinyLlama decode, 512 context B=64",
+     "value": 77.8336465640457,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 8.302255633498207
+    },
+    {
+     "label": "SmolVLA inference B=1",
+     "value": 279.2553608200254,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 29.78723848746937
+    },
+    {
+     "label": "SmolVLA inference B=4",
+     "value": 1049.1879454724203,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 111.9133808503915
+    },
+    {
+     "label": "SmolVLA inference B=16",
+     "value": 3376.5573396890786,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 360.1661162335017
+    },
+    {
+     "label": "SmolVLA inference B=64",
+     "value": 7580.3501335176925,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 808.5706809085539
+    }
+   ]
+  },
+  "memory": {
+   "files": "04-memory-{slide,paper}.png",
+   "title": "Same models, different memory systems",
+   "values": [
+    {
+     "label": "TinyLlama prefill @ tl100",
+     "value": 0.002956570163773822,
+     "unit": "ratio of both-MXU peak",
+     "kind": "analytical",
+     "bound": "dram"
+    },
+    {
+     "label": "TinyLlama prefill @ npu-model",
+     "value": 0.01888275284167606,
+     "unit": "ratio of both-MXU peak",
+     "kind": "model-param",
+     "bound": "dram"
+    },
+    {
+     "label": "TinyLlama decode @ tl100",
+     "value": 9.835909038713728e-05,
+     "unit": "ratio of both-MXU peak",
+     "kind": "analytical",
+     "bound": "dram"
+    },
+    {
+     "label": "TinyLlama decode @ npu-model",
+     "value": 0.0006284788988565131,
+     "unit": "ratio of both-MXU peak",
+     "kind": "model-param",
+     "bound": "dram"
+    },
+    {
+     "label": "SmolVLA prefix @ tl100",
+     "value": 0.05209631039612733,
+     "unit": "ratio of both-MXU peak",
+     "kind": "analytical",
+     "bound": "dram"
+    },
+    {
+     "label": "SmolVLA prefix @ npu-model",
+     "value": 0.3306775924179144,
+     "unit": "ratio of both-MXU peak",
+     "kind": "model-param",
+     "bound": "dram"
+    },
+    {
+     "label": "SmolVLA denoise step @ tl100",
+     "value": 0.005407475722780737,
+     "unit": "ratio of both-MXU peak",
+     "kind": "analytical",
+     "bound": "dram"
+    },
+    {
+     "label": "SmolVLA denoise step @ npu-model",
+     "value": 0.034552205876063447,
+     "unit": "ratio of both-MXU peak",
+     "kind": "model-param",
+     "bound": "dram"
+    },
+    {
+     "label": "SmolVLA inference @ tl100",
+     "value": 0.014566323910526285,
+     "unit": "ratio of both-MXU peak",
+     "kind": "analytical",
+     "bound": "dram"
+    },
+    {
+     "label": "SmolVLA inference @ npu-model",
+     "value": 0.0929530567744365,
+     "unit": "ratio of both-MXU peak",
+     "kind": "model-param",
+     "bound": "dram"
+    }
+   ]
+  },
+  "time": {
+   "files": "05-time-{slide,paper}.png",
+   "title": "Where TinyLlama's time goes on TL100",
+   "values": [
+    {
+     "label": "Atlas enabled",
+     "value": 0.11520189083021079,
+     "unit": "share of window",
+     "kind": "measured"
+    },
+    {
+     "label": "Atlas executing (no DMA fence)",
+     "value": 0.0007910838449791026,
+     "unit": "share of window",
+     "kind": "measured"
+    },
+    {
+     "label": "Atlas waiting on DMA (share of enabled)",
+     "value": 0.9931330654446894,
+     "unit": "share of Atlas-enabled cycles",
+     "kind": "measured"
+    },
+    {
+     "label": "Host LM-head epilogues",
+     "value": 0.5242620791292745,
+     "unit": "share of window",
+     "kind": "estimated",
+     "cycles": 168477423450.19064
+    },
+    {
+     "label": "Other host work",
+     "value": 0.3605360300405147,
+     "unit": "share of window",
+     "kind": "estimated"
+    },
+    {
+     "label": "Host CPU, total",
+     "value": 0.8847981091697892,
+     "unit": "share of window",
+     "kind": "measured"
+    }
+   ]
+  },
+  "layer": {
+   "files": "06-layer-{slide,paper}.png",
+   "title": "One layer: resident against streamed",
+   "values": [
+    {
+     "label": "Resident in VMEM (compute only)",
+     "value": 1.0,
+     "unit": "ratio of one-MXU peak",
+     "kind": "analytical",
+     "both_mxus": 1.0
+    },
+    {
+     "label": "Streamed, ideal traffic, link ceiling",
+     "value": 0.06808504743856016,
+     "unit": "ratio of one-MXU peak",
+     "kind": "analytical",
+     "both_mxus": 0.03404252371928008
+    },
+    {
+     "label": "At the K64 reference rate, ideal traffic (not a bound)",
+     "value": 0.017343952951516518,
+     "unit": "ratio of one-MXU peak",
+     "kind": "reference",
+     "both_mxus": 0.008671976475758259
+    },
+    {
+     "label": "Streamed, the compiler's traffic, link ceiling",
+     "value": 0.003296113871070956,
+     "unit": "ratio of one-MXU peak",
+     "kind": "estimated",
+     "both_mxus": 0.001648056935535478
+    }
+   ]
+  },
+  "roofline-full": {
+   "files": "07-roofline-full-{slide,paper}.png",
+   "title": "Under every roof and traffic model, the link binds",
+   "values": [
+    {
+     "label": "both MXUs, FP8 dense",
+     "value": 4096.0,
+     "unit": "FLOP/cycle",
+     "kind": "analytical"
+    },
+    {
+     "label": "one MXU",
+     "value": 2048.0,
+     "unit": "FLOP/cycle",
+     "kind": "analytical"
+    },
+    {
+     "label": "MXU0, one accumulator chain",
+     "value": 1024.0,
+     "unit": "FLOP/cycle",
+     "kind": "analytical"
+    },
+    {
+     "label": "serial-TL raw, per direction",
+     "value": 0.8,
+     "unit": "B/cycle",
+     "kind": "analytical",
+     "ridge_flop_per_byte": 5120.0
+    },
+    {
+     "label": "serial-TL protocol, read-only stream",
+     "value": 0.21333333333333335,
+     "unit": "B/cycle",
+     "kind": "analytical",
+     "ridge_flop_per_byte": 19200.0
+    },
+    {
+     "label": "serial-TL protocol, write-only stream",
+     "value": 0.21333333333333335,
+     "unit": "B/cycle",
+     "kind": "analytical",
+     "ridge_flop_per_byte": 19200.0
+    },
+    {
+     "label": "serial-TL protocol, balanced read and write (both directions)",
+     "value": 0.35555555555555557,
+     "unit": "B/cycle",
+     "kind": "analytical",
+     "ridge_flop_per_byte": 11520.0
+    },
+    {
+     "label": "VMEM via LSU (VLOAD + VSTORE)",
+     "value": 58.51428571428571,
+     "unit": "B/cycle",
+     "kind": "analytical",
+     "ridge_flop_per_byte": 70.0
+    },
+    {
+     "label": "npu_model DRAM curve, reads",
+     "value": 1.3632,
+     "unit": "B/cycle",
+     "kind": "model-param",
+     "platform": "npu-model"
+    },
+    {
+     "label": "K64 DMA, 1 KiB fenced transfers: reference rate (lower bound on sustained)",
+     "value": 0.08672,
+     "unit": "B/cycle",
+     "kind": "reference"
+    },
+    {
+     "label": "TinyLlama run: measured DMA rate while outstanding",
+     "value": 0.1083604580520488,
+     "unit": "B/cycle",
+     "kind": "reference"
+    },
+    {
+     "label": "TinyLlama decode",
+     "value": 1.888375874093349,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 0.20142675990329056
+    },
+    {
+     "label": "TinyLlama decode (vmem)",
+     "value": 1.8880345426005363,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "vmem",
+     "gflops": 0.20139035121072388
+    },
+    {
+     "label": "TinyLlama run, prefill + decode",
+     "value": 29.312535357272242,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 3.12667043810904
+    },
+    {
+     "label": "TinyLlama run, prefill + decode (vmem)",
+     "value": 29.1504268042442,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "vmem",
+     "gflops": 3.109378859119382
+    },
+    {
+     "label": "TinyLlama run, prefill + decode (compiled)",
+     "value": 16.147665580890337,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "compiled",
+     "gflops": 1.722417661961636
+    },
+    {
+     "label": "TinyLlama run, prefill + decode",
+     "value": 16.147665580890337,
+     "unit": "FLOP/B",
+     "kind": "measured",
+     "traffic": "measured",
+     "gflops": 0.8687811177404715
+    },
+    {
+     "label": "SmolVLA prefix",
+     "value": 992.8802854721077,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 105.90723045035817
+    },
+    {
+     "label": "SmolVLA prefix (vmem)",
+     "value": 28.306732555099355,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "vmem",
+     "gflops": 3.0193848058772645
+    },
+    {
+     "label": "SmolVLA inference",
+     "value": 279.2553608200254,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 29.78723848746937
+    },
+    {
+     "label": "SmolVLA inference (vmem)",
+     "value": 36.028545886652616,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "vmem",
+     "gflops": 3.843044894576279
+    },
+    {
+     "label": "TinyLlama prefill",
+     "value": 56.733795789763924,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 6.051604884241486
+    },
+    {
+     "label": "TinyLlama prefill (vmem)",
+     "value": 56.119797369023026,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "vmem",
+     "gflops": 5.986111719362456
+    },
+    {
+     "label": "SmolVLA denoise step",
+     "value": 103.81833375567442,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "ideal",
+     "gflops": 11.073955600605272
+    },
+    {
+     "label": "SmolVLA denoise step (vmem)",
+     "value": 100.46060736772623,
+     "unit": "FLOP/B",
+     "kind": "analytical",
+     "traffic": "vmem",
+     "gflops": 10.715798119224132
+    }
+   ]
+  }
+ },
+ "inputs": [
+  {
+   "path": "atlas-mlir/out/merlin-full-model/smolvla/graphs/prefix/model.pt2",
+   "sha256": "5b8666dfe93ab9f6bbbcd241b801345d3ef37839a8cdb3160288772ce1eeac35"
+  },
+  {
+   "path": "docs/perf/results/metrics/tinyllama-tl100-window@tl100.json",
+   "sha256": "8ea10d2d04723d0031f44eb6220ed52c1bdb98ee1f44e89415431f7594583deb"
+  },
+  {
+   "path": "docs/perf/results/tinyllama-trace.json",
+   "sha256": "4a20555067603125b80d571f393c9323c46b655cb55b8136b3add221972274e5"
+  },
+  {
+   "path": "docs/perf/results/work/smolvla-denoise.json",
+   "sha256": "2e72071d1ce2e09a6d42eefe12418e736d4d3c6186970dc1077d8356227a8bec"
+  },
+  {
+   "path": "docs/perf/results/work/smolvla-inference-b1.json",
+   "sha256": "7bf4394eda4a411d23a546c1c34b75338f16cd0958865be99e7c488b3713cc22"
+  },
+  {
+   "path": "docs/perf/results/work/smolvla-inference-b16.json",
+   "sha256": "68e0c2eff646476e497e4291dafc3e01de83d6c01027205dac2d543fd8333414"
+  },
+  {
+   "path": "docs/perf/results/work/smolvla-inference-b4.json",
+   "sha256": "949da1a76dc7c48747e30f6e61a0eb35308b04d02d88cefbc70271265e22bcf2"
+  },
+  {
+   "path": "docs/perf/results/work/smolvla-inference-b64.json",
+   "sha256": "aea5f1a5a37266cbb146ec0e148efa6b9ccb43ec48fd44a5ff7222e8d27e2edf"
+  },
+  {
+   "path": "docs/perf/results/work/smolvla-prefix.json",
+   "sha256": "bc5fde814d1b8651f8c1226dcc808b3da79f9f6a5c7076d503d3bd7bfa426f4b"
+  },
+  {
+   "path": "docs/perf/results/work/tinyllama-ref-decode-c512-b1.json",
+   "sha256": "2a9fdb63168a2a2b2022244cd6d3d7614baec9e0709e44b139237ebabc62e397"
+  },
+  {
+   "path": "docs/perf/results/work/tinyllama-ref-decode-c512-b16.json",
+   "sha256": "cb36fd86b6fb79905c5afdd3fdb2609f719b0b6dfc7ec006df5440fa0901a44a"
+  },
+  {
+   "path": "docs/perf/results/work/tinyllama-ref-decode-c512-b4.json",
+   "sha256": "0210d0fe78cea9df1ddfcc68eb7916b284feec15fbb094a09a8847f573762eb1"
+  },
+  {
+   "path": "docs/perf/results/work/tinyllama-ref-decode-c512-b64.json",
+   "sha256": "98c93e9ec85db7640f0d967d9542a90ffb04825289060ba2012163e16f2c80d3"
+  },
+  {
+   "path": "docs/perf/results/work/tinyllama-tl100-decode.json",
+   "sha256": "7f647e7a58fff7e5ca4afd2bff31d0c55e1c752f8552bd29f03e9d16ded41dd8"
+  },
+  {
+   "path": "docs/perf/results/work/tinyllama-tl100-prefill.json",
+   "sha256": "de46ee44c2cf36c5f788d08daa9f7f35044d01675c079ebe1248d11fafd1b8ac"
+  },
+  {
+   "path": "docs/perf/results/work/tinyllama-tl100-window.json",
+   "sha256": "11f7bcf1431c9ac9b4a81b427fbeda8294da27a8af60d2621139d43c1bcd13b8"
+  }
+ ]
+}

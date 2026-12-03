@@ -1,0 +1,52 @@
+{
+ "schema": "atlas.perf.artifact",
+ "name": "tl100-dma-probe",
+ "kind": "probe",
+ "description": "TL100 sustained-DMA probe (B_sus): built and simulated (Spike functional check, npu_model), not yet run on FPGA",
+ "workload": "three cases of 16 MiB each: read, write, mixed (8 MiB each way); 4 KiB DMA transfers over 8 channels; PMU on",
+ "build": {
+  "commits": {
+   "baremetal-ide": "076e2dbba16f1a0e1c252ca90e39d7a601cd3783",
+   "atlas-mlir": "83a2736b0edcadc2f812b1aeda758e0007828c40",
+   "atlascc": "6086b423231d9f7f7d8928bf0549647cb6a5c66d"
+  },
+  "commits_from": "build.json",
+  "command": "atlascc/examples/perf/dma-probe/build.sh .tmp/dma-probe/tl100",
+  "sources": [
+   "../.tmp/dma-probe/tl100/dma_probe.elf",
+   "../.tmp/dma-probe/tl100/build.json",
+   "../.tmp/dma-probe/tl100/gen/programs.json"
+  ],
+  "platform": "tl100"
+ },
+ "inputs": {
+  "elf": "dma_probe.elf"
+ },
+ "files": [
+  {
+   "path": "build.json",
+   "bytes": 795,
+   "sha256": "fb244a4e1e29dce33a01269d6adf702f5ea74d13cc1754c08caff63e16aa2b89",
+   "locations": [
+    "../.tmp/dma-probe/tl100/build.json"
+   ]
+  },
+  {
+   "path": "dma_probe.elf",
+   "bytes": 32632,
+   "sha256": "3831ebb46ec3bd7f3f93a8c8bdb385513fb78fd2053d66729c04059fe4123e16",
+   "locations": [
+    "../.tmp/dma-probe/tl100/dma_probe.elf"
+   ]
+  },
+  {
+   "path": "programs.json",
+   "bytes": 2535,
+   "sha256": "a622ece8a458da843ad0e295989e16a5c1a4c44905668f8236198dd848664ff7",
+   "locations": [
+    "../.tmp/dma-probe/tl100/gen/programs.json"
+   ]
+  }
+ ],
+ "runs": []
+}

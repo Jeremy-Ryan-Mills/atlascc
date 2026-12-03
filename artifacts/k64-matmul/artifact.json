@@ -1,0 +1,115 @@
+{
+ "schema": "atlas.perf.artifact",
+ "name": "k64-matmul",
+ "kind": "kernel",
+ "description": "One 32x64x32 FP8 matmul on Atlas MXU1 (two K steps), compiled by Merlin, run on TL100",
+ "workload": "matmul 32x64x32: A 32x64 and B 64x32 FP8 E4M3 in DRAM, C 32x32 BF16; one launch, two VMATMULs; the program is TinyLlama's tile-1",
+ "build": {
+  "design_sha256": "fba7d5d7862e46c47dedb375d7044c6f09e5aeba3487f40f65c7229e7fce959e",
+  "isa_sha256": "40248cb78e6cabb43c734411b2d4d6a6e296928c4f4e598887108a2c0b8e9485",
+  "commits": null,
+  "command": null,
+  "sources": [
+   "out/experiments/atlas/tl100/k64/compiled",
+   "out/experiments/atlas/tl100/k64/kit/chip.elf"
+  ],
+  "platform": "tl100"
+ },
+ "inputs": {
+  "compiled": "compiled",
+  "elf": "chip.elf"
+ },
+ "files": [
+  {
+   "path": "chip.elf",
+   "bytes": 60656,
+   "sha256": "984a960d4da72aecea847c26cb76df7559e554e715752500f5c34d8b67245629",
+   "locations": [
+    "out/experiments/atlas/tl100/k64/kit/chip.elf"
+   ]
+  },
+  {
+   "path": "compiled/application/deployment.json",
+   "bytes": 4695,
+   "sha256": "f09a649c5b97206c9b238a59739f4c4df3e0d875851e4fa3b809b34e9f2588e4",
+   "locations": [
+    "out/experiments/atlas/tl100/k64/compiled/application/deployment.json"
+   ]
+  },
+  {
+   "path": "compiled/application/handoff/abi.json",
+   "bytes": 218,
+   "sha256": "c06cc8171b9f944fb08f6b7f451023f29f366d809fcb1fd4982e1f4072f85e7b",
+   "locations": [
+    "out/experiments/atlas/tl100/k64/compiled/application/handoff/abi.json"
+   ]
+  },
+  {
+   "path": "compiled/application/handoff/capsule_combined.c",
+   "bytes": 26289,
+   "sha256": "cfd8d8788c504c7fc2d2a99415febf978df5eb93ee340aeb97bcfd6f7ee6af28",
+   "locations": [
+    "out/experiments/atlas/tl100/k64/compiled/application/handoff/capsule_combined.c"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-0/compiled/abi.json",
+   "bytes": 1026,
+   "sha256": "f0436ddc6ba95a2a4612389512d4b988aa3811135ddef613f2bb167ebb8732b9",
+   "locations": [
+    "out/experiments/atlas/tl100/k64/compiled/oot/tile-0/compiled/abi.json"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-0/compiled/compile.json",
+   "bytes": 1258,
+   "sha256": "1419b4e5bf1fc31741517000352c362cbfe9f5ddd5a86d8bd663c7dcd2e91151",
+   "locations": [
+    "out/experiments/atlas/tl100/k64/compiled/oot/tile-0/compiled/compile.json"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-0/compiled/machine.mlir",
+   "bytes": 21507,
+   "sha256": "ce1ac68c2874f7afc52f922de6f46c99d0d335ec50e98b870533ff8a0129ec47",
+   "locations": [
+    "out/experiments/atlas/tl100/k64/compiled/oot/tile-0/compiled/machine.mlir"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-0/compiled/program.bin",
+   "bytes": 220,
+   "sha256": "f8496415ec00356be9b8754b82c0550d70daa3d254e6fb1851f8e59aac4d7b01",
+   "locations": [
+    "out/experiments/atlas/tl100/k64/compiled/oot/tile-0/compiled/program.bin"
+   ]
+  },
+  {
+   "path": "runs/tl100-20261201/HW_CFG_SUMMARY",
+   "bytes": 256,
+   "sha256": "273882ade8240d8a29885252895fc3af2f47948766ef45df755e5d742abc2634",
+   "locations": [
+    "out/experiments/atlas/tl100/f2-ddr-k64/merlin-k64.HW_CFG_SUMMARY"
+   ]
+  },
+  {
+   "path": "runs/tl100-20261201/receipt.json",
+   "bytes": 20164,
+   "sha256": "5ef46f02fc58f9da5de0b4072d5ca8f2a9eecda00ed450e006c42a8c0783a710",
+   "locations": [
+    "out/experiments/atlas/tl100/f2-ddr-k64/merlin-k64.receipt.json"
+   ]
+  },
+  {
+   "path": "runs/tl100-20261201/uart.log",
+   "bytes": 11756,
+   "sha256": "623d06333d802881624e9f2e0a58cadaecbe19797a161a0e19266daed6bc9611",
+   "locations": [
+    "out/experiments/atlas/tl100/f2-ddr-k64/merlin-k64.uartlog"
+   ]
+  }
+ ],
+ "runs": [
+  "tl100-20261201"
+ ]
+}

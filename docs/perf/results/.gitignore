@@ -1,0 +1,4 @@
+# Written by examples/perf/reproduce_results.sh; regenerate rather than commit.
+work/
+metrics/
+npu-model/

@@ -1,0 +1,1394 @@
+{
+ "tinyllama_census": {
+  "schema": "atlas.perf.census",
+  "evidence": "counted",
+  "basis": "compiled tiles tile-0: mxu1 64 matmuls, tile-1: mxu1 2 matmuls, tile-2: mxu1 63 matmuls, tile-3: mxu1 49 matmuls",
+  "W_issued": 62377689088,
+  "W_pad_device": 62377689088,
+  "W_host": 131072000,
+  "W_device": 32163495936,
+  "Q_device": 2003226016,
+  "Q_device_padded": 2054051384,
+  "V_device.1": 0,
+  "V_device.2": 0,
+  "V_device.r": 0,
+  "V_host": 96059546,
+  "W_issued.mxu1": 62377689088,
+  "W.mxu1": 32163495936,
+  "W_issued.mxu0": 0,
+  "W.mxu0": 0,
+  "mxus_used": [
+   "mxu1"
+  ],
+  "max_matmuls_per_launch": 64,
+  "launches_recorded": 35904,
+  "launches_predicted": 35904,
+  "calls": 396,
+  "check": "pass",
+  "compiled_dir": "artifacts/tinyllama-tl100-tiles/compiled"
+ },
+ "tinyllama_trace": {
+  "check": "pass",
+  "windows": 42,
+  "phases": {
+   "prefill": {
+    "windows": 20,
+    "calls": 640,
+    "cycles": 92159362569,
+    "device_macs": 29938941952,
+    "issued_macs": 29938941952,
+    "first_call": 0,
+    "last_call": 639,
+    "window_mfu_device_macs": 0.00015862331935135717,
+    "hfu": 0.00015862331935135717,
+    "seconds_at_500MHz": 184.318725138
+   },
+   "prefill+decode": {
+    "windows": 1,
+    "calls": 32,
+    "cycles": 87157601144,
+    "device_macs": 1255145472,
+    "issued_macs": 1417674752,
+    "first_call": 640,
+    "last_call": 671,
+    "window_mfu_device_macs": 7.031675860232072e-06,
+    "hfu": 7.942210328349007e-06,
+    "seconds_at_500MHz": 174.315202288
+   },
+   "decode": {
+    "windows": 21,
+    "calls": 649,
+    "cycles": 142043994393,
+    "device_macs": 969408512,
+    "issued_macs": 31021072384,
+    "first_call": 672,
+    "last_call": 1320,
+    "window_mfu_device_macs": 3.332376015070206e-06,
+    "hfu": 0.00010663603248224659,
+    "seconds_at_500MHz": 284.087988786
+   },
+   "all windows": {
+    "windows": 42,
+    "calls": 1321,
+    "cycles": 321360958106,
+    "device_macs": 32163495936,
+    "issued_macs": 62377689088,
+    "first_call": 0,
+    "last_call": 1320,
+    "window_mfu_device_macs": 4.886975721182598e-05,
+    "hfu": 9.477771095626857e-05,
+    "seconds_at_500MHz": 642.721916212
+   }
+  },
+  "steady_phases": {
+   "prefill": {
+    "windows": 20,
+    "calls": 640,
+    "cycles": 92159362569,
+    "device_macs": 29938941952,
+    "issued_macs": 29938941952,
+    "first_call": 0,
+    "last_call": 639,
+    "window_mfu_device_macs": 0.00015862331935135717,
+    "hfu": 0.00015862331935135717
+   },
+   "prefill+decode": {
+    "windows": 1,
+    "calls": 32,
+    "cycles": 87157601144,
+    "device_macs": 1255145472,
+    "issued_macs": 1417674752,
+    "first_call": 640,
+    "last_call": 671,
+    "window_mfu_device_macs": 7.031675860232072e-06,
+    "hfu": 7.942210328349007e-06
+   },
+   "decode": {
+    "windows": 20,
+    "calls": 640,
+    "cycles": 56176453542,
+    "device_macs": 934805504,
+    "issued_macs": 29913776128,
+    "first_call": 672,
+    "last_call": 1311,
+    "window_mfu_device_macs": 8.125254821555071e-06,
+    "hfu": 0.0002600081542897623
+   },
+   "all windows": {
+    "windows": 41,
+    "calls": 1312,
+    "cycles": 235493417255,
+    "device_macs": 32128892928,
+    "issued_macs": 61270392832,
+    "first_call": 0,
+    "last_call": 1311,
+    "window_mfu_device_macs": 6.661730159112085e-05,
+    "hfu": 0.00012704042579502207
+   }
+  },
+  "censuses": {
+   "prefill": {
+    "schema": "atlas.perf.census",
+    "evidence": "counted",
+    "basis": "atlas custom-op nodes run on the MXUs; other matmul-class nodes run on the host",
+    "W_issued": 31188844544,
+    "W_pad_device": 31188844544,
+    "W_host": 65536000,
+    "W_device": 31188844544,
+    "Q_device": 1026928848,
+    "Q_device_padded": 1026928848,
+    "V_device.1": 0,
+    "V_device.2": 0,
+    "V_device.r": 0,
+    "V_host": 80915264,
+    "W_issued.mxu1": 31188844544,
+    "W.mxu1": 31188844544,
+    "W_issued.mxu0": 0,
+    "W.mxu0": 0
+   },
+   "decode": {
+    "schema": "atlas.perf.census",
+    "evidence": "counted",
+    "basis": "atlas custom-op nodes run on the MXUs; other matmul-class nodes run on the host",
+    "W_issued": 31188844544,
+    "W_pad_device": 31188844544,
+    "W_host": 65536000,
+    "W_device": 974651392,
+    "Q_device": 976297168,
+    "Q_device_padded": 1027122536,
+    "V_device.1": 0,
+    "V_device.2": 0,
+    "V_device.r": 0,
+    "V_host": 15144282,
+    "W_issued.mxu1": 31188844544,
+    "W.mxu1": 974651392,
+    "W_issued.mxu0": 0,
+    "W.mxu0": 0
+   }
+  }
+ },
+ "attainable": {
+  "tinyllama-tl100-window@tl100": {
+   "compute_only": {
+    "utilization": 0.485107421875,
+    "bound": "mxu",
+    "kind": "analytical",
+    "scope": "workload"
+   },
+   "ideal@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.005727369616370929,
+    "bound": "dram",
+    "kind": "analytical",
+    "scope": "workload",
+    "serial": 0.005503890315670431,
+    "roofline_efficiency": 0.008567439540496326,
+    "window": "C"
+   },
+   "ideal@dram.link_protocol": {
+    "utilization": 0.0015271777232319461,
+    "bound": "dram",
+    "kind": "analytical",
+    "scope": "workload",
+    "serial": 0.0015108203065872937,
+    "roofline_efficiency": 0.03213044046405399,
+    "window": "C"
+   },
+   "vmem@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.005711134739084724,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.00548809592019602,
+    "roofline_efficiency": 0.008591793952701848,
+    "window": "C"
+   },
+   "vmem@dram.link_protocol": {
+    "utilization": 0.0015220233459976769,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.001505715351758614,
+    "roofline_efficiency": 0.03223925115430422,
+    "window": "C"
+   },
+   "unfused@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.005221622875659283,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.005013600928353721,
+    "roofline_efficiency": 0.009397249491737399,
+    "window": "C"
+   },
+   "unfused@dram.link_protocol": {
+    "utilization": 0.0013716805544517652,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.0013568911096100802,
+    "roofline_efficiency": 0.03577282826900282,
+    "window": "C"
+   },
+   "device@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.006271816310117251,
+    "bound": "dram",
+    "kind": "analytical",
+    "scope": "device",
+    "serial": 0.006033451112648068,
+    "roofline_efficiency": 0.06763742896334668,
+    "window": "C_a"
+   },
+   "device@dram.link_protocol": {
+    "utilization": 0.0016724843493646,
+    "bound": "dram",
+    "kind": "analytical",
+    "scope": "device",
+    "serial": 0.0016550479677301289,
+    "roofline_efficiency": 0.2536403586125501,
+    "window": "C_a"
+   },
+   "issued@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.003213149889380531,
+    "bound": "dram",
+    "kind": "analytical",
+    "scope": "device",
+    "serial": 0.0030666644854875753,
+    "roofline_efficiency": 0.1320229509207548,
+    "window": "C_a"
+   },
+   "issued@dram.link_protocol": {
+    "utilization": 0.000853629417382999,
+    "bound": "dram",
+    "kind": "analytical",
+    "scope": "device",
+    "serial": 0.00084293248457675,
+    "roofline_efficiency": 0.49694811531592753,
+    "window": "C_a"
+   }
+  },
+  "tinyllama-tl100-window@npu-model": {
+   "compute_only": {
+    "utilization": 0.485107421875,
+    "bound": "mxu",
+    "kind": "analytical",
+    "scope": "workload"
+   },
+   "ideal@dram.model": {
+    "utilization": 0.00975587544383649,
+    "bound": "dram",
+    "kind": "model-param",
+    "scope": "workload",
+    "serial": 0.009124771945061118
+   },
+   "ideal@sustained": {
+    "utilization": 0.009755578173592168,
+    "bound": "dram",
+    "kind": "model-param",
+    "scope": "workload",
+    "serial": 0.009124511890880272
+   },
+   "vmem@dram.model": {
+    "utilization": 0.009703942559702783,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.009077136157002293
+   },
+   "vmem@sustained": {
+    "utilization": 0.009701626420787523,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.009075109535880397
+   },
+   "unfused@dram.model": {
+    "utilization": 0.008316979710644535,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.007801404161783907
+   },
+   "unfused@sustained": {
+    "utilization": 0.008271914667865879,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.007761739846651734
+   },
+   "device@dram.model": {
+    "utilization": 0.010687174992439794,
+    "bound": "dram",
+    "kind": "model-param",
+    "scope": "device",
+    "serial": 0.010013089854221235
+   },
+   "device@sustained": {
+    "utilization": 0.010687174992439794,
+    "bound": "dram",
+    "kind": "model-param",
+    "scope": "device",
+    "serial": 0.010013089854221235
+   },
+   "issued@dram.model": {
+    "utilization": 0.005381798775882255,
+    "bound": "dram",
+    "kind": "model-param",
+    "scope": "device",
+    "serial": 0.004983117629438162
+   },
+   "issued@sustained": {
+    "utilization": 0.005374144951140065,
+    "bound": "dram",
+    "kind": "model-param",
+    "scope": "device",
+    "serial": 0.004976555094366474
+   }
+  },
+  "smolvla-inference-b1@tl100": {
+   "compute_only": {
+    "utilization": 0.7898033648925376,
+    "bound": "vpu",
+    "kind": "analytical",
+    "scope": "workload"
+   },
+   "ideal@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.05464416587886836,
+    "bound": "dram",
+    "kind": "analytical",
+    "scope": "workload",
+    "serial": 0.04722970382676731
+   },
+   "ideal@dram.link_protocol": {
+    "utilization": 0.014566323910526285,
+    "bound": "dram",
+    "kind": "analytical",
+    "scope": "workload",
+    "serial": 0.013981242428321097
+   },
+   "vmem@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.012296776945991048,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.011418197497038037
+   },
+   "vmem@dram.link_protocol": {
+    "utilization": 0.0028526721453332503,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.002802644272856663
+   },
+   "unfused@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.009771639080203023,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.009116092176707195
+   },
+   "unfused@dram.link_protocol": {
+    "utilization": 0.0022532002816387773,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.0022164479431921666
+   },
+   "device@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.02539483709582541,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "device",
+    "serial": 0.02406144836195448
+   },
+   "device@dram.link_protocol": {
+    "utilization": 0.006771956558886775,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "device",
+    "serial": 0.006673340636430841
+   }
+  },
+  "smolvla-inference-b1@npu-model": {
+   "compute_only": {
+    "utilization": 0.7898033648925376,
+    "bound": "vpu",
+    "kind": "analytical",
+    "scope": "workload"
+   },
+   "ideal@dram.model": {
+    "utilization": 0.0929530567744365,
+    "bound": "dram",
+    "kind": "model-param",
+    "scope": "workload",
+    "serial": 0.07336208547620496
+   },
+   "ideal@sustained": {
+    "utilization": 0.09293967477291468,
+    "bound": "dram",
+    "kind": "model-param",
+    "scope": "workload",
+    "serial": 0.07335374961955582
+   },
+   "vmem@dram.model": {
+    "utilization": 0.012399401789791058,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.011506628822646095
+   },
+   "vmem@sustained": {
+    "utilization": 0.011990750427901573,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.011153868699544586
+   },
+   "unfused@dram.model": {
+    "utilization": 0.009668958613221954,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.009026663526008229
+   },
+   "unfused@sustained": {
+    "utilization": 0.00934195106084919,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.008741016511926882
+   },
+   "device@dram.model": {
+    "utilization": 0.0432728024112865,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "device",
+    "serial": 0.039539165315083794
+   },
+   "device@sustained": {
+    "utilization": 0.0432728024112865,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "device",
+    "serial": 0.039539165315083794
+   }
+  },
+  "smolvla-inference-b4@tl100": {
+   "compute_only": {
+    "utilization": 0.7905354222320023,
+    "bound": "vpu",
+    "kind": "analytical",
+    "scope": "workload"
+   },
+   "ideal@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.20636826012191725,
+    "bound": "dram",
+    "kind": "analytical",
+    "scope": "workload",
+    "serial": 0.1370430661886451
+   },
+   "ideal@dram.link_protocol": {
+    "utilization": 0.05495383353712338,
+    "bound": "dram",
+    "kind": "analytical",
+    "scope": "workload",
+    "serial": 0.048429990528323884
+   },
+   "vmem@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.012581465655889218,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.011637974832744993
+   },
+   "vmem@dram.link_protocol": {
+    "utilization": 0.0028440596986531604,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.002792877420413906
+   },
+   "unfused@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.01128723193575023,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.010468537504511476
+   },
+   "unfused@dram.link_protocol": {
+    "utilization": 0.002549361707545523,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.0025051123429443573
+   },
+   "device@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.038535741707329076,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "device",
+    "serial": 0.03608496513812889
+   },
+   "device@dram.link_protocol": {
+    "utilization": 0.010276197788621088,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "device",
+    "serial": 0.010093394745842393
+   }
+  },
+  "smolvla-inference-b4@npu-model": {
+   "compute_only": {
+    "utilization": 0.7905354222320023,
+    "bound": "vpu",
+    "kind": "analytical",
+    "scope": "workload"
+   },
+   "ideal@dram.model": {
+    "utilization": 0.34937183492993806,
+    "bound": "dram",
+    "kind": "model-param",
+    "scope": "workload",
+    "serial": 0.18819810421553512
+   },
+   "ideal@sustained": {
+    "utilization": 0.3491828631025399,
+    "bound": "dram",
+    "kind": "model-param",
+    "scope": "workload",
+    "serial": 0.1881432562969833
+   },
+   "vmem@dram.model": {
+    "utilization": 0.011720689944694463,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.010897660308228072
+   },
+   "vmem@sustained": {
+    "utilization": 0.011293336963039243,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.01052726943294161
+   },
+   "unfused@dram.model": {
+    "utilization": 0.0104888661648774,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.009778245466561928
+   },
+   "unfused@sustained": {
+    "utilization": 0.010105322654650438,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.009444083763541437
+   },
+   "device@dram.model": {
+    "utilization": 0.06566490386928875,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "device",
+    "serial": 0.05885374341278156
+   },
+   "device@sustained": {
+    "utilization": 0.06566490386928875,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "device",
+    "serial": 0.05885374341278156
+   }
+  },
+  "smolvla-inference-b16@tl100": {
+   "compute_only": {
+    "utilization": 0.7907186486576964,
+    "bound": "vpu",
+    "kind": "analytical",
+    "scope": "workload"
+   },
+   "ideal@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.6747277815027513,
+    "bound": "dram",
+    "kind": "analytical",
+    "scope": "workload",
+    "serial": 0.2630428113658297
+   },
+   "ideal@dram.link_protocol": {
+    "utilization": 0.17909943406471268,
+    "bound": "dram",
+    "kind": "analytical",
+    "scope": "workload",
+    "serial": 0.1265330441528509
+   },
+   "vmem@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.01183422658287783,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.01096269208808543
+   },
+   "vmem@dram.link_protocol": {
+    "utilization": 0.002664703885192088,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.002617841987796771
+   },
+   "unfused@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.011742552920439457,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.01087487281854707
+   },
+   "unfused@dram.link_protocol": {
+    "utilization": 0.002635980246843709,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.0025895984569242244
+   },
+   "device@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.04426169621661725,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "device",
+    "serial": 0.04128116505190914
+   },
+   "device@dram.link_protocol": {
+    "utilization": 0.011803118991097932,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "device",
+    "serial": 0.01158015998824442
+   }
+  },
+  "smolvla-inference-b16@npu-model": {
+   "compute_only": {
+    "utilization": 0.7907186486576964,
+    "bound": "vpu",
+    "kind": "analytical",
+    "scope": "workload"
+   },
+   "ideal@dram.model": {
+    "utilization": 0.7907186486576964,
+    "bound": "vpu",
+    "kind": "model-param",
+    "scope": "workload",
+    "serial": 0.3117300594063844
+   },
+   "ideal@sustained": {
+    "utilization": 0.7907186486576964,
+    "bound": "vpu",
+    "kind": "model-param",
+    "scope": "workload",
+    "serial": 0.3115796053311886
+   },
+   "vmem@dram.model": {
+    "utilization": 0.010897489339360604,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.010154133421880518
+   },
+   "vmem@sustained": {
+    "utilization": 0.010494831423670185,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.009803651944266065
+   },
+   "unfused@dram.model": {
+    "utilization": 0.010716040646678459,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.009988733735931819
+   },
+   "unfused@sustained": {
+    "utilization": 0.010316065335314324,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.009640326684108717
+   },
+   "device@dram.model": {
+    "utilization": 0.07542193035311578,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "device",
+    "serial": 0.06715931442015662
+   },
+   "device@sustained": {
+    "utilization": 0.07542193035311578,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "device",
+    "serial": 0.06715931442015662
+   }
+  },
+  "smolvla-inference-b64@tl100": {
+   "compute_only": {
+    "utilization": 0.7907644685359273,
+    "bound": "vpu",
+    "kind": "analytical",
+    "scope": "workload"
+   },
+   "ideal@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.7907644685359273,
+    "bound": "vpu",
+    "kind": "analytical",
+    "scope": "workload",
+    "serial": 0.3405108590028395
+   },
+   "ideal@dram.link_protocol": {
+    "utilization": 0.4115073854051022,
+    "bound": "dram",
+    "kind": "analytical",
+    "scope": "workload",
+    "serial": 0.21160968747249498
+   },
+   "vmem@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.01181185508856968,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.010940352783491845
+   },
+   "vmem@dram.link_protocol": {
+    "utilization": 0.0026560224658531526,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.0026092842383312925
+   },
+   "unfused@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.011862181456740246,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.01098035689469724
+   },
+   "unfused@dram.link_protocol": {
+    "utilization": 0.0026585624480275957,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.0026115570690264612
+   },
+   "device@dram.link_raw_bytes_per_cycle": {
+    "utilization": 0.04596932026239574,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "device",
+    "serial": 0.04280640540325797
+   },
+   "device@dram.link_protocol": {
+    "utilization": 0.01225848540330553,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "device",
+    "serial": 0.01202161527311528
+   }
+  },
+  "smolvla-inference-b64@npu-model": {
+   "compute_only": {
+    "utilization": 0.7907644685359273,
+    "bound": "vpu",
+    "kind": "analytical",
+    "scope": "workload"
+   },
+   "ideal@dram.model": {
+    "utilization": 0.7907644685359273,
+    "bound": "vpu",
+    "kind": "model-param",
+    "scope": "workload",
+    "serial": 0.3716889113096296
+   },
+   "ideal@sustained": {
+    "utilization": 0.7907644685359273,
+    "bound": "vpu",
+    "kind": "model-param",
+    "scope": "workload",
+    "serial": 0.371475033619102
+   },
+   "vmem@dram.model": {
+    "utilization": 0.010832992514764458,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.010095440236945028
+   },
+   "vmem@sustained": {
+    "utilization": 0.010430888823926737,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.009745341437379937
+   },
+   "unfused@dram.model": {
+    "utilization": 0.010774380228063195,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.010041878848197952
+   },
+   "unfused@sustained": {
+    "utilization": 0.010370131628218947,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "workload",
+    "serial": 0.009689829870813283
+   },
+   "device@dram.model": {
+    "utilization": 0.07833172172712234,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "device",
+    "serial": 0.06957213417779623
+   },
+   "device@sustained": {
+    "utilization": 0.07833172172712234,
+    "bound": "dram",
+    "kind": "estimated",
+    "scope": "device",
+    "serial": 0.06957213417779623
+   }
+  }
+ },
+ "tinyllama_measured": {
+  "mfu": [
+   4.906889291433357e-05,
+   "measured",
+   null
+  ],
+  "hfu": [
+   9.477767753909688e-05,
+   "measured",
+   null
+  ],
+  "atlas_active_mfu": [
+   0.0004242095301467146,
+   "measured",
+   null
+  ],
+  "compute_utilization": [
+   null,
+   null,
+   "defined for a kernel window only (pass --scope kernel when the window is one)"
+  ],
+  "attainable_utilization": [
+   null,
+   null,
+   "needs T_sol"
+  ],
+  "roofline_efficiency": [
+   null,
+   null,
+   "needs T_sol"
+  ]
+ },
+ "tinyllama_measured_detail": {
+  "atlas_enabled": [
+   0.11520189083021079,
+   "measured",
+   "ratio"
+  ],
+  "atlas_active_mfu": [
+   0.0004242095301467146,
+   "measured",
+   "ratio"
+  ],
+  "core.dma_fence_stall": [
+   0.9931330654446894,
+   "measured",
+   "ratio"
+  ],
+  "core.executing": [
+   0.0007910838449791026,
+   "measured",
+   "ratio"
+  ],
+  "core.other_stall": [
+   0.005883901039937966,
+   "measured",
+   "ratio"
+  ],
+  "mxu0.compute_busy": [
+   0.0,
+   "measured",
+   "ratio"
+  ],
+  "mxu1.compute_busy": [
+   0.00020140256477058088,
+   "measured",
+   "ratio"
+  ],
+  "mxu1.compute_busy_active": [
+   0.0017482574575743391,
+   "measured",
+   "ratio"
+  ],
+  "mxu1.useful_utilization": [
+   9.773947996219367e-05,
+   "measured",
+   "ratio"
+  ],
+  "mxu1.issued_utilization": [
+   0.00018955535507819376,
+   "measured",
+   "ratio"
+  ],
+  "mxu1.padding_efficiency": [
+   0.515625,
+   "analytical",
+   "ratio"
+  ],
+  "mxu1.issued_per_busy": [
+   0.9411764705882353,
+   "measured",
+   "ratio"
+  ],
+  "mxu1.useful_per_busy": [
+   0.4852941176470588,
+   "measured",
+   "ratio"
+  ],
+  "mxu1.data_busy": [
+   0.00019369136319565436,
+   "measured",
+   "ratio"
+  ],
+  "mxu1.push_pop_pressure": [
+   0.9617124956491472,
+   "measured",
+   "ratio"
+  ],
+  "vpu.active": [
+   0.0,
+   "measured",
+   "ratio"
+  ],
+  "lsu.vload_utilization": [
+   0.0004158791213022872,
+   "measured",
+   "ratio"
+  ],
+  "dma.bytes": [
+   3983671296,
+   "measured",
+   "B"
+  ],
+  "dma.bandwidth": [
+   0.01239624724452188,
+   "measured",
+   "B/cycle"
+  ],
+  "dma.bandwidth_outstanding": [
+   0.1083604580520488,
+   "measured",
+   "B/cycle"
+  ],
+  "dma.active": [
+   0.11441080698523169,
+   "measured",
+   "ratio"
+  ],
+  "dma.link_occupancy": [
+   0.05724936252890448,
+   "measured",
+   "ratio"
+  ],
+  "dma.link_in.atlas_occupancy": [
+   0.05724936252890448,
+   "measured",
+   "ratio"
+  ],
+  "dma.link_out.atlas_occupancy": [
+   0.012479528221531085,
+   "measured",
+   "ratio"
+  ],
+  "dma.read.payload_vs_stream_ceiling": [
+   0.05703485092145652,
+   "measured",
+   "ratio"
+  ],
+  "dma.request_backpressure_share": [
+   0.8315397537458222,
+   "measured",
+   "ratio"
+  ],
+  "dma.write.inflight_share": [
+   0.01565497686532667,
+   "measured",
+   "ratio"
+  ],
+  "dma.read.mean_latency": [
+   1548.5142914579458,
+   "measured",
+   "cycles"
+  ],
+  "dma.read.latency_share_1024_plus": [
+   0.9180556461234999,
+   "measured",
+   "ratio"
+  ],
+  "dma.mean_inflight_beats": [
+   5.228745720996532,
+   "measured",
+   "beat"
+  ],
+  "dma.latency_bound_ceiling": [
+   1.3263351643746386,
+   "measured",
+   "B/cycle"
+  ],
+  "vmem.port_utilization": [
+   0.00012912757546376959,
+   "measured",
+   "ratio"
+  ],
+  "imem.host_busy": [
+   5.970731898432364e-05,
+   "measured",
+   "ratio"
+  ],
+  "imem.words_per_launch": [
+   267.20710784313724,
+   "measured",
+   "word"
+  ],
+  "intensity.device": [
+   32.111699507800324,
+   "analytical",
+   "FLOP/B"
+  ],
+  "intensity.measured": [
+   16.147665580890337,
+   "measured",
+   "FLOP/B"
+  ],
+  "intensity.issued": [
+   31.316684762938834,
+   "measured",
+   "FLOP/B"
+  ],
+  "traffic.prediction": [
+   1.0,
+   "measured",
+   "ratio"
+  ],
+  "traffic.rereads": [
+   1.939421441464777,
+   "analytical",
+   "ratio"
+  ],
+  "traffic.dma_padding": [
+   1.0253717591495177,
+   "analytical",
+   "ratio"
+  ],
+  "traffic.amplification": [
+   1.9886279751670317,
+   "measured",
+   "ratio"
+  ],
+  "host_mac_share": [
+   0.004058639219442505,
+   "analytical",
+   "ratio"
+  ],
+  "pmu.window_agreement": [
+   1.0000000000995766,
+   "measured",
+   "ratio"
+  ]
+ },
+ "tinyllama_measured_cycles": 321361071413,
+ "receipts": {
+  "merlin-k32": {
+   "cycles": 314635,
+   "pmu_check": [],
+   "metrics": {
+    "dma.bytes": 4096,
+    "dma.bandwidth_outstanding": 0.0788435256299205,
+    "dma.mean_inflight_beats": 5.083482512367423,
+    "dma.latency_bound_ceiling": 0.9926237826212078,
+    "dma.read.mean_latency": 2365.78125,
+    "dma.write.mean_latency": 1760.65625,
+    "dma.request_backpressure_share": 0.8427029003637483,
+    "mxu0.compute_busy": 0.0,
+    "mxu1.compute_busy": 0.00010806172231315652,
+    "atlas_enabled": 0.16585885232094333,
+    "core.dma_fence_stall": 0.9956692536169397,
+    "atlas_active_hfu": 0.0003066015138449746,
+    "pmu.window_agreement": 1.0001017051504124
+   }
+  },
+  "merlin-k64": {
+   "cycles": 456002,
+   "pmu_check": [],
+   "metrics": {
+    "dma.bytes": 6144,
+    "dma.bandwidth_outstanding": 0.0867245394876138,
+    "dma.mean_inflight_beats": 5.130115039875785,
+    "dma.latency_bound_ceiling": 1.081919310593408,
+    "dma.read.mean_latency": 2132.4296875,
+    "dma.write.mean_latency": 1413.9375,
+    "dma.request_backpressure_share": 0.8470115023639828,
+    "mxu0.compute_busy": 0.0,
+    "mxu1.compute_busy": 0.00014912215297301328,
+    "atlas_enabled": 0.1562273849676098,
+    "core.dma_fence_stall": 0.9945957327344188,
+    "atlas_active_hfu": 0.00044918585064570465,
+    "pmu.window_agreement": 1.0011315739843247
+   }
+  }
+ },
+ "rows": [
+  {
+   "workload": "tinyllama-ref-prefill-s32",
+   "macs": 33193722880,
+   "padded_macs": 33193754624,
+   "padding_efficiency": 0.999999043675524,
+   "vpu_ops": 33348577,
+   "Q_ideal": 1036783936,
+   "Q_vmem": 1049054528,
+   "OI_ideal": 64.03209333675478,
+   "OI_vmem": 63.2831220761863
+  },
+  {
+   "workload": "tinyllama-ref-prefill-s128",
+   "macs": 133882187776,
+   "padded_macs": 133882314752,
+   "padding_efficiency": 0.9999990515849667,
+   "vpu_ops": 193998721,
+   "Q_ideal": 1043321920,
+   "Q_vmem": 1481577536,
+   "OI_ideal": 256.645978982211,
+   "OI_vmem": 180.72923559229775
+  },
+  {
+   "workload": "tinyllama-ref-prefill-s512",
+   "macs": 553245491200,
+   "padded_macs": 553245999104,
+   "padding_efficiency": 0.9999990819563073,
+   "vpu_ops": 1745665537,
+   "Q_ideal": 1069473856,
+   "Q_vmem": 5865791552,
+   "OI_ideal": 1034.6124649913836,
+   "OI_vmem": 188.63455555673997
+  },
+  {
+   "workload": "tinyllama-ref-decode-c32-b1",
+   "macs": 1037393952,
+   "padded_macs": 33286029312,
+   "padding_efficiency": 0.031166046940480446,
+   "vpu_ops": 1047005,
+   "Q_ideal": 1035393608,
+   "Q_vmem": 1037030463,
+   "OI_ideal": 2.003863929590726,
+   "OI_vmem": 2.0007010189439343
+  },
+  {
+   "workload": "tinyllama-ref-decode-c32-b4",
+   "macs": 4149575712,
+   "padded_macs": 33839677440,
+   "padding_efficiency": 0.1226245645915944,
+   "vpu_ops": 4187051,
+   "Q_ideal": 1037760608,
+   "Q_vmem": 1044288087,
+   "OI_ideal": 7.9971732979866585,
+   "OI_vmem": 7.947185769246452
+  },
+  {
+   "workload": "tinyllama-ref-decode-c32-b16",
+   "macs": 16598302752,
+   "padded_macs": 36054269952,
+   "padding_efficiency": 0.4603699582351205,
+   "vpu_ops": 16747235,
+   "Q_ideal": 1047228608,
+   "Q_vmem": 1073318583,
+   "OI_ideal": 31.699483045444076,
+   "OI_vmem": 30.92893948711219
+  },
+  {
+   "workload": "tinyllama-ref-decode-c32-b64",
+   "macs": 66393210912,
+   "padded_macs": 78014087168,
+   "padding_efficiency": 0.8510413096166217,
+   "vpu_ops": 66987971,
+   "Q_ideal": 1085100608,
+   "Q_vmem": 1339386935,
+   "OI_ideal": 122.37245177545786,
+   "OI_vmem": 99.1397021682909
+  },
+  {
+   "workload": "tinyllama-ref-decode-c512-b1",
+   "macs": 1080647712,
+   "padded_macs": 34670149632,
+   "padding_efficiency": 0.03116939855957758,
+   "vpu_ops": 3413405,
+   "Q_ideal": 1046207048,
+   "Q_vmem": 1069481823,
+   "OI_ideal": 2.0658390976544063,
+   "OI_vmem": 2.0208809327281103
+  },
+  {
+   "workload": "tinyllama-ref-decode-c512-b4",
+   "macs": 4322590752,
+   "padded_macs": 39376158720,
+   "padding_efficiency": 0.10977685209818253,
+   "vpu_ops": 13649771,
+   "Q_ideal": 1081014368,
+   "Q_vmem": 1266515319,
+   "OI_ideal": 7.997286400544863,
+   "OI_vmem": 6.825958892329829
+  },
+  {
+   "workload": "tinyllama-ref-decode-c512-b16",
+   "macs": 17290362912,
+   "padded_macs": 58200195072,
+   "padding_efficiency": 0.2970842776490686,
+   "vpu_ops": 54595235,
+   "Q_ideal": 1220243648,
+   "Q_vmem": 1962194391,
+   "OI_ideal": 28.339197569828283,
+   "OI_vmem": 17.6234964194228
+  },
+  {
+   "workload": "tinyllama-ref-decode-c512-b64",
+   "macs": 69161451552,
+   "padded_macs": 166597787648,
+   "padding_efficiency": 0.41514027604093623,
+   "vpu_ops": 218377091,
+   "Q_ideal": 1777160768,
+   "Q_vmem": 4799698775,
+   "OI_ideal": 77.8336465640457,
+   "OI_vmem": 28.819080027371093
+  },
+  {
+   "workload": "tinyllama-tl100-prefill",
+   "macs": 31254380544,
+   "padded_macs": 33285996544,
+   "padding_efficiency": 0.93896484375,
+   "vpu_ops": 80915264,
+   "Q_ideal": 1101790568,
+   "Q_vmem": 1113845096,
+   "OI_ideal": 56.733795789763924,
+   "OI_vmem": 56.119797369023026
+  },
+  {
+   "workload": "tinyllama-tl100-decode",
+   "macs": 1040187392,
+   "padded_macs": 33285996544,
+   "padding_efficiency": 0.03125,
+   "vpu_ops": 15144282,
+   "Q_ideal": 1101674096,
+   "Q_vmem": 1101873264,
+   "OI_ideal": 1.888375874093349,
+   "OI_vmem": 1.8880345426005363
+  },
+  {
+   "workload": "tinyllama-tl100-window",
+   "macs": 32294567936,
+   "padded_macs": 66571993088,
+   "padding_efficiency": 0.485107421875,
+   "vpu_ops": 96059546,
+   "Q_ideal": 2203464664,
+   "Q_vmem": 2215718360,
+   "OI_ideal": 29.312535357272242,
+   "OI_vmem": 29.1504268042442
+  },
+  {
+   "workload": "smolvla-prefix",
+   "macs": 124759128192,
+   "padded_macs": 127085248512,
+   "padding_efficiency": 0.9816963782403089,
+   "vpu_ops": 1968190279,
+   "Q_ideal": 251307494,
+   "Q_vmem": 8814802482,
+   "OI_ideal": 992.8802854721077,
+   "OI_vmem": 28.306732555099355
+  },
+  {
+   "workload": "smolvla-denoise",
+   "macs": 5306355200,
+   "padded_macs": 6948519936,
+   "padding_efficiency": 0.7636669749636882,
+   "vpu_ops": 47926316,
+   "Q_ideal": 102223856,
+   "Q_vmem": 105640516,
+   "OI_ideal": 103.81833375567442,
+   "OI_vmem": 100.46060736772623
+  },
+  {
+   "workload": "smolvla-action_decode",
+   "macs": 0,
+   "padded_macs": 0,
+   "padding_efficiency": null,
+   "vpu_ops": 1400,
+   "Q_ideal": 2856,
+   "Q_vmem": 2856,
+   "OI_ideal": 0.0,
+   "OI_vmem": 0.0
+  },
+  {
+   "workload": "smolvla-inference-b1",
+   "macs": 177822680192,
+   "padded_macs": 196570447872,
+   "padding_efficiency": 0.9046257060358945,
+   "vpu_ops": 2447454839,
+   "Q_ideal": 1273548910,
+   "Q_vmem": 9871210498,
+   "OI_ideal": 279.2553608200254,
+   "OI_vmem": 36.028545886652616
+  },
+  {
+   "workload": "smolvla-inference-b4",
+   "macs": 711290720768,
+   "padded_macs": 748895141888,
+   "padding_efficiency": 0.9497868005590242,
+   "vpu_ops": 9783398780,
+   "Q_ideal": 1355888092,
+   "Q_vmem": 41923205476,
+   "OI_ideal": 1049.1879454724203,
+   "OI_vmem": 33.933031250446554
+  },
+  {
+   "workload": "smolvla-inference-b16",
+   "macs": 2845162883072,
+   "padded_macs": 2883426516992,
+   "padding_efficiency": 0.9867298043856805,
+   "vpu_ops": 39127174544,
+   "Q_ideal": 1685244820,
+   "Q_vmem": 180451830772,
+   "OI_ideal": 3376.5573396890786,
+   "OI_vmem": 31.53376578004187
+  },
+  {
+   "workload": "smolvla-inference-b64",
+   "macs": 11380651532288,
+   "padded_macs": 11523179020288,
+   "padding_efficiency": 0.9876312354647044,
+   "vpu_ops": 156502277600,
+   "Q_ideal": 3002671732,
+   "Q_vmem": 726232088564,
+   "OI_ideal": 7580.3501335176925,
+   "OI_vmem": 31.341637780812732
+  }
+ ],
+ "receipt": {
+  "tool": {
+   "name": "atlascc.perf",
+   "version": null,
+   "commit": "c9ee4b8ecd8c10627a5e328983a6db81d12d487c",
+   "dirty": true
+  },
+  "created_utc": "2026-12-02T21:48:36Z",
+  "command": "examples/perf/characterize.py",
+  "inputs": []
+ }
+}
