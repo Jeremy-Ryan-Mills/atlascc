@@ -56,6 +56,25 @@ atlascc deploy out/kernel-export -o out/kernel
 atlascc run out/kernel --simulate
 ```
 
+## Performance: utilization, intensity, rooflines
+
+`atlascc perf` is the shared definition of Atlas performance numbers. Its platform data is verified against the RTL and configuration of the TL100 FireSim bitstream. It covers:
+
+- operational intensity of any FX graph (a kernel, a layer or a whole model);
+- every utilization metric, from MFU down to the memory banks, with one formula each;
+- roofline plots.
+
+Read [docs/perf/METHODOLOGY.md](docs/perf/METHODOLOGY.md) before reporting a number, and [docs/perf/REPORTING.md](docs/perf/REPORTING.md) when you do.
+
+```bash
+atlascc perf platforms                                     # peaks and DRAM roofs: tl100, npu-model, board
+atlascc perf intensity path/to/model.pt2 -o work.json      # MACs, traffic, operational intensity per layer
+atlascc perf utilization --platform tl100 --work work.json --measure run.uartlog -o metrics.json
+atlascc perf roofline --platform tl100 work.json metrics.json -o roofline.png
+```
+
+`python -m atlascc.perf` runs the same commands without the deploy toolchain. The TinyLlama and SmolVLA characterization is in [docs/perf/results](docs/perf/results/).
+
 ## Manual CI
 
 From a checkout on any BWRC machine, this check builds a fresh install, deploys K32 and K64 for DDR and K32 for JTAG through the npu_model check, and runs their ELFs in simulation (Spike and npu_model).
