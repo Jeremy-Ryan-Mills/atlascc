@@ -58,7 +58,8 @@ class Unavailable(ValueError):
 
 def root(path=None):
     """Where the manifests are: artifacts/ of this repository, or $ATLASCC_ARTIFACTS."""
-    return Path(path or os.environ.get('ATLASCC_ARTIFACTS') or REPO / 'artifacts')
+    source = Path(os.environ.get('ATLASCC_SOURCE_ROOT') or REPO)
+    return Path(path or os.environ.get('ATLASCC_ARTIFACTS') or source / 'artifacts')
 
 
 def store(path=None):

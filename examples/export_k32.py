@@ -16,7 +16,7 @@ from torch import nn
 
 from atlas_mlir.torchao import activate
 
-PINNED_TORCH = "2.11.0+cpu"
+PINNED_TORCH = "2.10.0+cpu"
 
 
 class LinearRelu(nn.Module):

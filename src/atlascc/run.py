@@ -212,7 +212,8 @@ def _board_ddr(out, *, simulate):
     try:
         from .runner.ddr_sim import SimulatedBoard
         target = ddr.plan(bundle, simulate=True)
-        board = SimulatedBoard(out / 'simulated-board', bundle, target['board'], target['ddr'])
+        board = SimulatedBoard(out / 'simulated-board', bundle, target['board'], target['ddr'],
+                               manifest_sha256=target['manifest_sha256'])
 
         def stop(number, frame):  # the finally below then stops the simulator and releases the board
             raise tcl_rpc.TransportError('run stopped by ' + signal.Signals(number).name)
@@ -231,6 +232,8 @@ def _board_ddr(out, *, simulate):
                         raise Refusal('negative: completed without an output mismatch')
                 print(f'{name.upper()} {record["verdict"]} ({record["board"]["link"]} board) load '
                       + json.dumps(record['load'], sort_keys=True))
+                if phases := record.get('phases'):
+                    print(f'{name.upper()} PHASES ' + json.dumps(phases))
         finally:
             board.close()
             for number, handler in previous.items():
