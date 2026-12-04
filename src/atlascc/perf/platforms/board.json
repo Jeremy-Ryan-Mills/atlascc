@@ -1,0 +1,55 @@
+{
+  "schema": "atlas.platform",
+  "id": "board",
+  "inherits": "tl100",
+  "name": "Penguin26 silicon on the bring-up board",
+  "kind": "silicon",
+  "summary": "The taped-out Penguin26 chip (atlas-npu 0079c05, no tile PMU) on its bring-up PCB, tethered over 32-bit serial TileLink to the bring-up FPGA and its DRAM (SODIMM). Compute is the same RTL as TL100. Clocks are operator-set and are not confirmed here.",
+  "bitstream": null,
+  "silicon": {
+    "atlas_npu": "0079c0541111197741a231c002e3843fa6f545b2",
+    "bringup_chipyard": "245f2a9d203be685176cc01e26e28029c5593202",
+    "openocd_target": "chipyard EE290TapeoutConfig (atlascc runner/atlas-soc.cfg)"
+  },
+  "facts": {
+    "clock.core_hz": {
+      "value": null,
+      "unit": "Hz",
+      "status": "unconfirmed",
+      "candidates": [
+        {
+          "value": 500000000,
+          "source": "design clock (EE290BaseConfig, Penguin26Configs.scala: 'the chip has no PLL and one 500 MHz core clock input')"
+        },
+        {
+          "value": 100000000,
+          "source": "atlascc tests/test_chiprunner.py: core_clock_hz=100000000, 'operator-stated, unmeasured'"
+        }
+      ],
+      "source": "Set by the bench clock source; record the measured value with each board run."
+    },
+    "clock.serial_tl_hz": {
+      "value": null,
+      "unit": "Hz",
+      "status": "unconfirmed",
+      "candidates": [
+        {
+          "value": 200000000,
+          "source": "Penguin26Configs.scala comment: Team Updates (Sept 25) 'PD Clocks': the bring-up FPGA drives the serial-TL at 200 MHz"
+        }
+      ],
+      "source": "Driven by the bring-up FPGA design; confirm on the board."
+    }
+  },
+  "drop": [
+    "pmu.base",
+    "pmu.count",
+    "pmu.bits",
+    "dram.bytes"
+  ],
+  "counters": "Atlas CSRs only: cycle (0xC00) and instret (0xC01), 32 bits each (atlas-npu diplomatic/memory/CSRFile.scala), plus DBG0/DBG1 (0xC10/0xC11). No PMU. At 500 MHz the 32-bit cycle CSR wraps every 8.6 s.",
+  "measurements": [],
+  "notes": [
+    "Cycle-based utilization is clock-independent and valid for the board. Seconds, FLOP/s and the link-to-core bandwidth ratio need both clocks and are refused until they are confirmed."
+  ]
+}

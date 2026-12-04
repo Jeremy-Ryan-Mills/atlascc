@@ -1,0 +1,361 @@
+{
+ "schema": "atlas.perf.work",
+ "workload": {
+  "name": "tinyllama prefill+decode (TL100 deployment)",
+  "phases": [
+   "prefill",
+   "decode"
+  ]
+ },
+ "policy": null,
+ "tile": [
+  32,
+  32,
+  32
+ ],
+ "tensors": {},
+ "outputs": [],
+ "nodes": [],
+ "unclassified": {},
+ "totals": {
+  "macs": 32294567936,
+  "padded_macs": 66571993088,
+  "vpu_ops": {
+   "binary": 28595149,
+   "reduction": 33532928,
+   "transcendental": 5577165,
+   "unary": 28354304
+  },
+  "flops": 64589135872,
+  "vpu_ops_total": 96059546,
+  "padding_efficiency": 0.485107421875
+ },
+ "layers": {},
+ "phases": [
+  {
+   "name": "prefill",
+   "count": 1,
+   "workload": {
+    "graph": "deployed",
+    "model": "tinyllama",
+    "phase": "prefill"
+   },
+   "macs": 31254380544,
+   "padded_macs": 33285996544,
+   "traffic": {
+    "compulsory": 1101790568,
+    "unfused": 1468834104,
+    "vmem_estimate": 1113845096
+   },
+   "intensity": {
+    "compulsory": {
+     "flop_per_byte": 56.733795789763924,
+     "mac_per_byte": 28.366897894881962,
+     "bytes": 1101790568,
+     "kind": "counted"
+    },
+    "unfused": {
+     "flop_per_byte": 42.556719589893184,
+     "mac_per_byte": 21.278359794946592,
+     "bytes": 1468834104,
+     "kind": "estimated"
+    },
+    "vmem_estimate": {
+     "flop_per_byte": 56.119797369023026,
+     "mac_per_byte": 28.059898684511513,
+     "bytes": 1113845096,
+     "kind": "estimated"
+    }
+   }
+  },
+  {
+   "name": "decode",
+   "count": 1,
+   "workload": {
+    "graph": "deployed",
+    "model": "tinyllama",
+    "phase": "decode"
+   },
+   "macs": 1040187392,
+   "padded_macs": 33285996544,
+   "traffic": {
+    "compulsory": 1101674096,
+    "unfused": 1129847416,
+    "vmem_estimate": 1101873264
+   },
+   "intensity": {
+    "compulsory": {
+     "flop_per_byte": 1.888375874093349,
+     "mac_per_byte": 0.9441879370466745,
+     "bytes": 1101674096,
+     "kind": "counted"
+    },
+    "unfused": {
+     "flop_per_byte": 1.8412882611752595,
+     "mac_per_byte": 0.9206441305876297,
+     "bytes": 1129847416,
+     "kind": "estimated"
+    },
+    "vmem_estimate": {
+     "flop_per_byte": 1.8880345426005363,
+     "mac_per_byte": 0.9440172713002681,
+     "bytes": 1101873264,
+     "kind": "estimated"
+    }
+   }
+  }
+ ],
+ "traffic": {
+  "compulsory_per_phase": {
+   "bytes": 2203464664,
+   "read_bytes": 2202593240,
+   "write_bytes": 871424,
+   "kind": "counted",
+   "definition": "each phase's compulsory traffic, summed over phases x count: every phase and repeat reads its stored tensors again and writes its outputs once (phases share nothing on chip)"
+  },
+  "unfused": {
+   "bytes": 2598681520,
+   "read_bytes": 2415928132,
+   "write_bytes": 182753388,
+   "kind": "estimated",
+   "definition": "every compute or copy node reads its inputs from DRAM and writes its output to DRAM; views free (summed over phases x count)"
+  },
+  "vmem_estimate": {
+   "bytes": 2215718360,
+   "read_bytes": 2208854488,
+   "write_bytes": 6863872,
+   "kind": "estimated",
+   "definition": "layer-fused schedule within a VMEM budget: intermediates on chip, Belady spill when they do not fit, layer inputs/outputs once, and each GEMM re-reads the cheaper operand once per resident block of the other (summed over phases x count)"
+  }
+ },
+ "intensity": {
+  "compulsory_per_phase": {
+   "flop_per_byte": 29.312535357272242,
+   "mac_per_byte": 14.656267678636121,
+   "bytes": 2203464664,
+   "kind": "counted"
+  },
+  "unfused": {
+   "flop_per_byte": 24.854579283728466,
+   "mac_per_byte": 12.427289641864233,
+   "bytes": 2598681520,
+   "kind": "estimated"
+  },
+  "vmem_estimate": {
+   "flop_per_byte": 29.1504268042442,
+   "mac_per_byte": 14.5752134021221,
+   "bytes": 2215718360,
+   "kind": "estimated"
+  }
+ },
+ "census": {
+  "schema": "atlas.perf.census",
+  "evidence": "counted",
+  "basis": "atlas custom-op nodes run on the MXUs; other matmul-class nodes run on the host; executed work read from the compiled program",
+  "W_executed": 62377689088,
+  "W_padded_atlas": 62377689088,
+  "W_model_host": 131072000,
+  "W_model_atlas": 32163495936,
+  "Q_per_dispatch": 2003226016,
+  "Q_per_dispatch_read": 1965311392,
+  "Q_per_dispatch_write": 37914624,
+  "Q_per_dispatch_padded": 2053857696,
+  "Q_per_dispatch_padded_read": 1980326304,
+  "Q_per_dispatch_padded_write": 73531392,
+  "V_model_atlas.1": 0,
+  "V_model_atlas.2": 0,
+  "V_model_atlas.r": 0,
+  "V_model_host": 96059546,
+  "evidence_of": {
+   "W_executed": "counted",
+   "W_executed.mxu0": "counted",
+   "W_executed.mxu1": "counted",
+   "mxus_used": "counted",
+   "launches_recorded": "counted",
+   "V_executed.1": "counted",
+   "V_executed.2": "counted",
+   "V_executed.r": "counted",
+   "program": "counted",
+   "calls": "counted",
+   "Q_partial_sums": "counted",
+   "launch_profile": "counted"
+  },
+  "W_executed.mxu1": 62377689088,
+  "W_model.mxu1": 32163495936,
+  "W_executed.mxu0": 0,
+  "W_model.mxu0": 0,
+  "mxus_used": [
+   "mxu1"
+  ],
+  "launches_recorded": 35904,
+  "V_executed.1": 0,
+  "V_executed.2": 0,
+  "V_executed.r": 0,
+  "program": {
+   "vload_commands": 3818496,
+   "vstore_commands": 71808,
+   "xlu_commands": 0,
+   "instructions_retired": 36393280,
+   "vpu_paired_cycles": 0,
+   "vpu_serial_cycles": 0,
+   "unit_commands": 11629376
+  },
+  "calls": 396,
+  "Q_partial_sums": 23068672,
+  "launch_profile": [
+   {
+    "launches": 24640,
+    "vpu": 0,
+    "vload": 128,
+    "vstore": 2,
+    "xlu": 0,
+    "instructions": 1217,
+    "read": 131072,
+    "write": 2048,
+    "dma_reads": 128,
+    "dma_writes": 2,
+    "dma_commands": 130,
+    "dma_waits": 130,
+    "mxu0": 0,
+    "mxu0_ports": {
+     "compute": 0,
+     "weight": 0,
+     "push_fp8": 0,
+     "push_bf16": 0,
+     "pop_fp8": 0,
+     "pop_bf16": 0
+    },
+    "mxu1": 2097152,
+    "mxu1_ports": {
+     "compute": 64,
+     "weight": 64,
+     "push_fp8": 0,
+     "push_bf16": 0,
+     "pop_fp8": 0,
+     "pop_bf16": 1
+    }
+   },
+   {
+    "launches": 5632,
+    "vpu": 0,
+    "vload": 4,
+    "vstore": 2,
+    "xlu": 0,
+    "instructions": 54,
+    "read": 4096,
+    "write": 2048,
+    "dma_reads": 4,
+    "dma_writes": 2,
+    "dma_commands": 6,
+    "dma_waits": 6,
+    "mxu0": 0,
+    "mxu0_ports": {
+     "compute": 0,
+     "weight": 0,
+     "push_fp8": 0,
+     "push_bf16": 0,
+     "pop_fp8": 0,
+     "pop_bf16": 0
+    },
+    "mxu1": 65536,
+    "mxu1_ports": {
+     "compute": 2,
+     "weight": 2,
+     "push_fp8": 0,
+     "push_bf16": 0,
+     "pop_fp8": 0,
+     "pop_bf16": 1
+    }
+   },
+   {
+    "launches": 2816,
+    "vpu": 0,
+    "vload": 128,
+    "vstore": 2,
+    "xlu": 0,
+    "instructions": 1215,
+    "read": 131072,
+    "write": 2048,
+    "dma_reads": 128,
+    "dma_writes": 2,
+    "dma_commands": 130,
+    "dma_waits": 130,
+    "mxu0": 0,
+    "mxu0_ports": {
+     "compute": 0,
+     "weight": 0,
+     "push_fp8": 0,
+     "push_bf16": 0,
+     "pop_fp8": 0,
+     "pop_bf16": 0
+    },
+    "mxu1": 2064384,
+    "mxu1_ports": {
+     "compute": 63,
+     "weight": 63,
+     "push_fp8": 0,
+     "push_bf16": 1,
+     "pop_fp8": 0,
+     "pop_bf16": 1
+    }
+   },
+   {
+    "launches": 2816,
+    "vpu": 0,
+    "vload": 100,
+    "vstore": 2,
+    "xlu": 0,
+    "instructions": 952,
+    "read": 102400,
+    "write": 2048,
+    "dma_reads": 100,
+    "dma_writes": 2,
+    "dma_commands": 102,
+    "dma_waits": 102,
+    "mxu0": 0,
+    "mxu0_ports": {
+     "compute": 0,
+     "weight": 0,
+     "push_fp8": 0,
+     "push_bf16": 0,
+     "pop_fp8": 0,
+     "pop_bf16": 0
+    },
+    "mxu1": 1605632,
+    "mxu1_ports": {
+     "compute": 49,
+     "weight": 49,
+     "push_fp8": 0,
+     "push_bf16": 1,
+     "pop_fp8": 0,
+     "pop_bf16": 1
+    }
+   }
+  ],
+  "max_matmuls_per_launch": 64,
+  "launches_predicted": 35904,
+  "problems": [],
+  "check": "pass",
+  "compiled_dir": "artifacts/tinyllama-tl100-tiles/compiled"
+ },
+ "receipt": {
+  "tool": {
+   "name": "atlascc.perf",
+   "version": null,
+   "commit": "3b624782d3c9c26138de62965f4fc22e58909d4d",
+   "dirty": false
+  },
+  "created_utc": "2026-12-04T02:10:15Z",
+  "command": "examples/perf/characterize.py",
+  "inputs": [
+   {
+    "path": "merlin/out/experiments/atlas/tl100/tinyllama-cpu-order/deploy-source/prefill/model.pt2",
+    "sha256": "124522482aa62efa9a16e4146e206c20afd1cb50d9d79196f088e997b950304a"
+   },
+   {
+    "path": "merlin/out/experiments/atlas/tl100/tinyllama-cpu-order/deploy-source/decode/model.pt2",
+    "sha256": "ccec93b500e2264ba335292744c23d43f72ee6f3c0a6257beb134e2515be2657"
+   }
+  ]
+ }
+}

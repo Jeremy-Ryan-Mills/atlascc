@@ -1,0 +1,11 @@
+{
+  "schema": "atlas.perf.workload",
+  "name": "smolvla inference",
+  "batch": 1,
+  "description": "One SmolVLA action-chunk inference as Merlin deploys it: the VLM prefix (SigLIP vision encoder on one 512x512 image, then the language model over 113 prefix tokens) once, the action expert's flow-matching denoise step ten times (chunk of 50 actions), then the action decode. Graphs: atlas-torchao native-FP8 exports used by Merlin (atlas-mlir out/merlin-full-model/smolvla/graphs).",
+  "phases": [
+    {"name": "prefix", "graph": "${SMOLVLA_GRAPHS}/prefix/model.pt2", "count": 1},
+    {"name": "denoise", "graph": "${SMOLVLA_GRAPHS}/denoise/model.pt2", "count": 10},
+    {"name": "action_decode", "graph": "${SMOLVLA_GRAPHS}/action_decode/model.pt2", "count": 1}
+  ]
+}

@@ -1,0 +1,584 @@
+{
+  "schema": "atlas.rtl.sources",
+  "description": "The files the platform facts are read from: the RTL and configuration the TL100 image agfi-01801609946571cda was built from, the compiler data window (atlas-mlir) and the npu_model DRAM curve, each at the commit atlascc pins. Every fact with an extraction rule takes its value from its file when a platform is loaded; the value in platforms/*.json is the expected value it is checked against. Facts with status derived and a check formula are computed from those values. The other facts (status measured or unconfirmed, and derived facts read by inspection, listed under inspected) keep their recorded values.",
+  "fetch": "https://raw.githubusercontent.com/{repo}/{ref}/{path_in_repo}",
+  "archive": {
+    "name": "share-rpmu-tl100.tar",
+    "sha256": "13e8d1f62bb96ab815f66dbe4a1f67bc7d60b8be9bad6db8154c8c5c11e1b473",
+    "about": "the image owner's build archive (unpublished); its SHA256SUMS covers src/",
+    "nested": {
+      "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz": "3332779bddcaaf6b2f0722be7a0481088bd4875b39c8170cc3bf696fa3d32739"
+    }
+  },
+  "files": [
+    {
+      "id": "atlas-mlir/penguin_sophialake.json",
+      "repo": "ucb-bar/atlas-mlir",
+      "path_in_repo": "python/atlas_mlir_native/penguin_sophialake.json",
+      "ref": "59b2a9331e5488b6c14bc6fdae04b69730756ed3",
+      "published": true,
+      "sha256": "6e100a9a0e90fea3f1c1812f97aef2d5574250794231797b7f753124f0bce8d3",
+      "facts": [
+        "vmem.compiler_window_bytes"
+      ]
+    },
+    {
+      "id": "atlas-npu/chipyard/config/AtlasConfigs.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "chipyard/config/AtlasConfigs.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "d174beb08d4d0529a26bb6f802beb4ee8f1165421f9b3d63c8999492a3443509",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "chipyard/config/AtlasConfigs.scala"
+      ],
+      "facts": []
+    },
+    {
+      "id": "atlas-npu/chipyard/config/WithAtlasTile.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "chipyard/config/WithAtlasTile.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "9a56da7ee949a4db764edccb1495c91ca70c53ae2410335aaf96685d9ab2ac82",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "chipyard/config/WithAtlasTile.scala"
+      ],
+      "facts": []
+    },
+    {
+      "id": "atlas-npu/chipyard/config/WithDma.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "chipyard/config/WithDma.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "80134262837ffd03ca2baa0da2a1e69bcca16c8cfa015cf433e1a60e5366a4d2",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "chipyard/config/WithDma.scala"
+      ],
+      "facts": []
+    },
+    {
+      "id": "atlas-npu/chipyard/config/WithInnerProductTrees.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "chipyard/config/WithInnerProductTrees.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "ce8f08fb78bff15cd36065e2473f2fcbccb5e9c531ca09b6d0947346fbcfa24c",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "chipyard/config/WithInnerProductTrees.scala"
+      ],
+      "facts": [
+        "mxu.ipt_pipeline_latency"
+      ]
+    },
+    {
+      "id": "atlas-npu/chipyard/config/WithSystolicArray.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "chipyard/config/WithSystolicArray.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "b33a91a525989b7d9cf157bc77742d4f599a291ac3506954376bc91220d21635",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "chipyard/config/WithSystolicArray.scala"
+      ],
+      "facts": []
+    },
+    {
+      "id": "atlas-npu/chipyard/config/WithVmem.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "chipyard/config/WithVmem.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "3def1927a4c9d61080865a07b4c4579bd6a33079aa76630f1639485f5a807ac5",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "chipyard/config/WithVmem.scala"
+      ],
+      "facts": []
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/common/AtlasParams.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/common/AtlasParams.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "cdf4d352bfd3384e12975b250c990738502203c4996c7fbec0f90d59cbddb2dd",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/common/AtlasParams.scala"
+      ],
+      "facts": []
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/common/DmaParams.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/common/DmaParams.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "7d335eff289859e6d5a114c76593aa47bbcf24b521645f98268f981c9136d4ad",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/common/DmaParams.scala"
+      ],
+      "facts": [
+        "dma.beat_bytes",
+        "dma.channels",
+        "dma.max_in_flight",
+        "dma.max_transfer_bytes"
+      ]
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/common/InnerProductTreeParams.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/common/InnerProductTreeParams.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "6e79857f7dbb2ecb3282a3883d45a01cf2e728c44248222afda760e66a3e1596",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/common/InnerProductTreeParams.scala"
+      ],
+      "facts": []
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/common/MemoryPerf.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/common/MemoryPerf.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "51ed1db6fc706dff20707c2a710c69cc0072cc14c57cca567e5cd0d131b1b747",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/common/MemoryPerf.scala"
+      ],
+      "facts": []
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/common/MregParams.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/common/MregParams.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "006b5190cbd5f457718d699222b1b304a6c5c78981706a6af4d3c8c123a1a93c",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/common/MregParams.scala"
+      ],
+      "facts": [
+        "mreg.banks",
+        "mreg.count",
+        "mreg.row_bytes",
+        "mreg.rows"
+      ]
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/common/MxuParams.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/common/MxuParams.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "586c840fda39073f580c594ad488fdf24901d22aa7dc7ebada63e2b6a503c634",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/common/MxuParams.scala"
+      ],
+      "facts": [
+        "mxu.accum_format",
+        "mxu.accum_rows",
+        "mxu.cols",
+        "mxu.input_format",
+        "mxu.rows",
+        "mxu.weight_slots"
+      ]
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/common/SystolicArrayParams.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/common/SystolicArrayParams.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "a43ca109ec3b7b4d66da8b53cd3778d9bdb38491f9b3ff23651c54cf2b547d7a",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/common/SystolicArrayParams.scala"
+      ],
+      "facts": []
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/common/VmemParams.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/common/VmemParams.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "46c82541e1c802d5843abf2c0c924d8a9fb37660ef5f8530d0d3866a63288109",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/common/VmemParams.scala"
+      ],
+      "facts": [
+        "vmem.line_bits"
+      ]
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/common/VpuParams.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/common/VpuParams.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "075f0ccd51d126a8726951205a515bec00cf425e93892a2c064ccf4024606bd8",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/common/VpuParams.scala"
+      ],
+      "facts": [
+        "vpu.lanes"
+      ]
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/lsu/LSU.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/lsu/LSU.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "3d67953a2696e5bdc8c6592b2585ca5b15889c3cbd30f3fc50294603d824c233",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/lsu/LSU.scala"
+      ],
+      "facts": [],
+      "inspected": [
+        "lsu.busy_cycles",
+        "lsu.vload_cycles",
+        "lsu.vstore_cycles"
+      ]
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/mxu/ipt/InnerProductTreesSequencer.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/mxu/ipt/InnerProductTreesSequencer.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "0ded67cccb89f697b008762f6905de99f93da54bbf965dcd9a3470af11ee6193",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/mxu/ipt/InnerProductTreesSequencer.scala"
+      ],
+      "facts": [],
+      "inspected": [
+        "mxu.matmul_busy_cycles_mxu1",
+        "mxu.tile_cycles"
+      ]
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/mxu/sa/SystolicArray.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/mxu/sa/SystolicArray.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "4823c86d4c017c476a17d7ecc9e892e94b45dddc697c8a89dccd52ba26388f57",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/mxu/sa/SystolicArray.scala"
+      ],
+      "facts": [],
+      "inspected": [
+        "mxu.sa_pipeline_latency"
+      ]
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/mxu/sa/SystolicArraySequencer.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/mxu/sa/SystolicArraySequencer.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "a136889c4fd81d921cc1abc847621cb984040bac63a367c9a61de0e5babeac49",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/mxu/sa/SystolicArraySequencer.scala"
+      ],
+      "facts": [],
+      "inspected": [
+        "mxu.matmul_busy_cycles_mxu0",
+        "mxu.sa_same_accumulator_stride",
+        "mxu.tile_cycles"
+      ]
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/scalar/ScalarCore.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/scalar/ScalarCore.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "ec23a758bb657ea618b002f36ef2ed1fe2ae901d11c319c4cf6dd32c720bc0c8",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/scalar/ScalarCore.scala"
+      ],
+      "facts": [
+        "dram.base",
+        "imem.bytes",
+        "vmem.banks",
+        "vmem.bytes"
+      ]
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/vector/VectorFSM.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/vector/VectorFSM.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "8b199ab477a840067b70bf31f79022cc8f6ff0cb6235fecfd36a70c32254d598",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/vector/VectorFSM.scala"
+      ],
+      "facts": [
+        "vpu.col_reduction_last_row",
+        "vpu.issue_slots",
+        "vpu.shared_unit_groups"
+      ]
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/vector/laneBoxes/ExpLane.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/vector/laneBoxes/ExpLane.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "ee2903c92f2fe359f927c993b6885d211ff1b66a7dc0f3841ca2877578d903cb",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/vector/laneBoxes/ExpLane.scala"
+      ],
+      "facts": [
+        "vpu.exp_latency"
+      ]
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/vector/laneBoxes/FP8Unpack.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/vector/laneBoxes/FP8Unpack.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "7e06028b4f09f481b40298b9562089c775f810a990363e38e4d910e8f78c6b84",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/vector/laneBoxes/FP8Unpack.scala"
+      ],
+      "facts": [],
+      "inspected": [
+        "vpu.fp8unpack_cycles"
+      ]
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/vector/laneBoxes/MulRec.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/vector/laneBoxes/MulRec.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "210f0b7d17a9081a147a9cdfd41058c65298753fa7897ea84ce78e32826006a4",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/vector/laneBoxes/MulRec.scala"
+      ],
+      "facts": [
+        "vpu.unit_latency"
+      ]
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/vector/laneBoxes/SinCosVec.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/vector/laneBoxes/SinCosVec.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "f8a8e42587da8ec041c59e883ddc9d1fd2daff35c797e19c713841e825d9f0c6",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/vector/laneBoxes/SinCosVec.scala"
+      ],
+      "facts": [
+        "vpu.sincos_latency"
+      ]
+    },
+    {
+      "id": "atlas-npu/src/main/scala/atlas/xlu/XLU.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/atlas/xlu/XLU.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "9015a665d5bdd11fb94766e32353b4b394fc0f561e1c24415c13003b0277a03a",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/atlas/xlu/XLU.scala"
+      ],
+      "facts": [],
+      "inspected": [
+        "xlu.busy_cycles",
+        "xlu.transpose_cycles"
+      ]
+    },
+    {
+      "id": "atlas-npu/src/main/scala/diplomatic/top/AtlasCore.scala",
+      "repo": "ucb-bar/atlas-npu",
+      "path_in_repo": "src/main/scala/diplomatic/top/AtlasCore.scala",
+      "ref": "bb5624f182a64237a4776a4f74c135d2ebeebe27",
+      "published": true,
+      "sha256": "d7e07eb03b84c70247142c6c974f4e340199b629bd15a9b7e8ea5b5b5e9402e2",
+      "archive_member": [
+        "share-rpmu-tl100/src/atlas-npu/atlas-npu-src.tar.gz",
+        "src/main/scala/diplomatic/top/AtlasCore.scala"
+      ],
+      "facts": [
+        "mxu.count"
+      ]
+    },
+    {
+      "id": "bringup-chipyard/AtlasConfigs.scala",
+      "repo": "ucb-ee194-tapeout/bringup-chipyard",
+      "path_in_repo": "generators/chipyard/src/main/scala/config/AtlasConfigs.scala",
+      "ref": "245f2a9d203be685176cc01e26e28029c5593202",
+      "published": true,
+      "sha256": "02c329e522090f259373d2a8090897774e7a84f1fa6e83e50f7c3b8c28670643",
+      "facts": [
+        "clock.core_hz",
+        "dram.bytes",
+        "serial_tl.beat_bytes",
+        "serial_tl.flit_bits",
+        "serial_tl.phit_bits"
+      ]
+    },
+    {
+      "id": "firechip/Penguin26Configs.scala",
+      "repo": "ucb-ee194-tapeout/bringup-chipyard",
+      "path_in_repo": "generators/firechip/chip/src/main/scala/Penguin26Configs.scala",
+      "published": false,
+      "origin": "the FireSim target configs of this build; only in the build archive",
+      "sha256": "6e45808cf442938fe7d5ffe2caeea2ece24e2bb03200765f55dc6ad0025f1b90",
+      "archive_member": [
+        "share-rpmu-tl100/src/Penguin26Configs.scala"
+      ],
+      "facts": [
+        "clock.serial_tl_hz"
+      ]
+    },
+    {
+      "id": "npu_model/ee290sim_vcs_probe.json",
+      "repo": "ucb-ee194-tapeout/npu_model",
+      "path_in_repo": "npu_model/configs/memory_curves/ee290sim_vcs_probe.json",
+      "ref": "b97b2f5a97e432141c4ef8504bec396651d77a8f",
+      "published": true,
+      "sha256": "282d21803ca85445f4fa54eb9c502bf70ead13ad3c8adbb1e89fbe19a7325469",
+      "facts": [
+        "dram.read_bytes_per_cycle",
+        "dram.write_bytes_per_cycle"
+      ]
+    },
+    {
+      "id": "pmu/pmu_mmio.h",
+      "repo": "ucb-bar/pmu",
+      "path_in_repo": "software/pmu_mmio.h",
+      "ref": "079b96f7b9a0cc5fe405f9bd713741bd64430fdc",
+      "published": true,
+      "sha256": "915334b60198a7dc0a50a113c5b11971686971e4dea51e3e4e34841650ce2e6c",
+      "archive_member": [
+        "share-rpmu-tl100/sw/pmu_check-src/pmu_mmio.h"
+      ],
+      "facts": []
+    },
+    {
+      "id": "pmu/tile_pmu.h",
+      "repo": "ucb-bar/pmu",
+      "path_in_repo": "software/tile_pmu.h",
+      "ref": "079b96f7b9a0cc5fe405f9bd713741bd64430fdc",
+      "published": true,
+      "sha256": "ebac0922ff3cd18b3853c4f39835bf9f7a09fe9f463ee5a5d566ff9ae39a345c",
+      "archive_member": [
+        "share-rpmu-tl100/sw/pmu_check-src/tile_pmu.h"
+      ],
+      "facts": []
+    },
+    {
+      "id": "pmu/tile_pmu_platform.h",
+      "repo": null,
+      "path_in_repo": null,
+      "published": false,
+      "origin": "generated from this elaboration by ucb-bar/pmu software/generate_platform_header.py (079b96f7b9a0cc5fe405f9bd713741bd64430fdc); only in the build archive",
+      "sha256": "bf51cb39e7b67f38fd939335e82885ce225b3a9ff6f15383459f576e23f5c918",
+      "archive_member": [
+        "share-rpmu-tl100/sw/pmu_check-src/tile_pmu_platform.h"
+      ],
+      "facts": [
+        "pmu.base",
+        "pmu.bits",
+        "pmu.count"
+      ]
+    },
+    {
+      "id": "testchipip/Bundles.scala",
+      "repo": "ucb-bar/testchipip",
+      "path_in_repo": "src/main/scala/serdes/Bundles.scala",
+      "ref": "c807cad815069bd8779dd700239242a5891498b4",
+      "published": true,
+      "sha256": "23a0182e39c97fa2f6a56713c6663d8ccaa19a075243f37c5c27f303a0eff5c3",
+      "facts": []
+    },
+    {
+      "id": "testchipip/PeripheryTLSerial.scala",
+      "repo": "ucb-bar/testchipip",
+      "path_in_repo": "src/main/scala/serdes/PeripheryTLSerial.scala",
+      "ref": "c807cad815069bd8779dd700239242a5891498b4",
+      "published": true,
+      "sha256": "2017e027490ccbf936b080ea207baa5c665fc4dae21e9d887fa684e930e32179",
+      "facts": [
+        "serial_tl.tl_channels"
+      ]
+    },
+    {
+      "id": "testchipip/Serdes.scala",
+      "repo": "ucb-bar/testchipip",
+      "path_in_repo": "src/main/scala/serdes/Serdes.scala",
+      "ref": "c807cad815069bd8779dd700239242a5891498b4",
+      "published": true,
+      "sha256": "80d86e7296ec0b52f5f104fcfaab9843f99a51ca8bc4391c3d4cc96d81ddda50",
+      "facts": [],
+      "inspected": [
+        "serial_tl.flits_per_beat",
+        "serial_tl.phits_per_flit",
+        "serial_tl.read_efficiency",
+        "serial_tl.write_efficiency"
+      ]
+    },
+    {
+      "id": "testchipip/TLChannelCompactor.scala",
+      "repo": "ucb-bar/testchipip",
+      "path_in_repo": "src/main/scala/serdes/TLChannelCompactor.scala",
+      "ref": "c807cad815069bd8779dd700239242a5891498b4",
+      "published": true,
+      "sha256": "998c240fd2bbb7ece3ba452eb107a74d70c47722de97d73737fe2fc5e7f06f68",
+      "facts": [],
+      "inspected": [
+        "serial_tl.flits_per_beat",
+        "serial_tl.read_efficiency",
+        "serial_tl.write_efficiency"
+      ]
+    },
+    {
+      "id": "testchipip/TLSerdes.scala",
+      "repo": "ucb-bar/testchipip",
+      "path_in_repo": "src/main/scala/serdes/TLSerdes.scala",
+      "ref": "c807cad815069bd8779dd700239242a5891498b4",
+      "published": true,
+      "sha256": "54b5f7996a2d5dcbb12c8634189744301ded077a49961afe561b141dbd433e36",
+      "facts": [
+        "serial_tl.tl_address_bits",
+        "serial_tl.tl_size_bits",
+        "serial_tl.tl_source_bits"
+      ]
+    }
+  ]
+}

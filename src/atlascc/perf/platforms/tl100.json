@@ -1,0 +1,756 @@
+{
+  "schema": "atlas.platform",
+  "id": "tl100",
+  "name": "FireSim Penguin26 TL100 (tethered, tile PMU)",
+  "kind": "fpga-sim",
+  "summary": "Penguin26 as taped out (Shuttle + Saturn + Atlas, no memory port) tethered over its 32-bit serial TileLink to an emulated bring-up FPGA whose buses, DRAM (FASED DDR3) and serial-TL clock run at 100 MHz. The chip runs at 500 MHz. Atlas carries the 228-counter tile PMU at 0x41000.",
+  "bitstream": {
+    "agfi": "agfi-01801609946571cda",
+    "afi": "afi-03d2a4e63ba6b6357",
+    "region": "us-east-1",
+    "hw_config": "penguin26_rpmu_tethered_tl100_frfcfs_f2",
+    "target_config": "FireSimTetheredPenguin26TL100Config",
+    "platform_config": "FRFCFS16GBQuadRank_BaseF2Config",
+    "fpga_clock_mhz": 30,
+    "firesim": "da2a1cbcebbb96e21c551ebef513fd95a9d73403",
+    "atlas_npu_base": "0079c0541111197741a231c002e3843fa6f545b2",
+    "fp_units": "sp26-fp-units 9a0cc09c41ab918a3548580185f39cca8d559e0d",
+    "plusargs": "+max-cycles=2000000000 +fesvr-step-size=128",
+    "max_cycles_note": "our run.sh passes +max-cycles=2000000000; the image owner's runs use 4000000000, which the driver narrows to int32"
+  },
+  "facts": {
+    "clock.core_hz": {
+      "value": 500000000,
+      "unit": "Hz",
+      "status": "rtl",
+      "source": "bringup-chipyard 245f2a9d generators/chipyard/src/main/scala/config/AtlasConfigs.scala:153-158 EE290BaseConfig: every bus at 500 MHz (WithSystemBusFrequency(500.0) and the periphery, memory, control, front and offchip buses); the Atlas tile sits on the system bus",
+      "rtl": {
+        "file": "bringup-chipyard/AtlasConfigs.scala",
+        "regex": "class EE290BaseConfig[\\s\\S]*?WithSystemBusFrequency\\(([0-9.]+)\\)",
+        "parse": "float",
+        "scale": 1000000
+      }
+    },
+    "clock.serial_tl_hz": {
+      "value": 100000000,
+      "unit": "Hz",
+      "status": "rtl",
+      "source": "firechip/Penguin26Configs.scala FireSimPenguin26BringupHost100Config: WithBringupSerialTLFreqMHz(100) and WithUniformBusFrequencies(100.0); the bring-up side drives the link clock",
+      "rtl": {
+        "file": "firechip/Penguin26Configs.scala",
+        "regex": "class FireSimPenguin26BringupHost100Config[\\s\\S]*?WithBringupSerialTLFreqMHz\\((\\d+)\\)",
+        "parse": "int",
+        "scale": 1000000
+      }
+    },
+    "serial_tl.phit_bits": {
+      "value": 32,
+      "unit": "bit",
+      "status": "rtl",
+      "source": "bringup-chipyard AtlasConfigs.scala WithEE290TapeoutPeripherals: DecoupledExternalSyncSerialPhyParams(phitWidth = 32)",
+      "rtl": {
+        "file": "bringup-chipyard/AtlasConfigs.scala",
+        "regex": "DecoupledExternalSyncSerialPhyParams\\(\\s*phitWidth\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "serial_tl.flit_bits": {
+      "value": 32,
+      "unit": "bit",
+      "status": "rtl",
+      "source": "bringup-chipyard AtlasConfigs.scala WithEE290TapeoutPeripherals: flitWidth = 32",
+      "rtl": {
+        "file": "bringup-chipyard/AtlasConfigs.scala",
+        "regex": "DecoupledExternalSyncSerialPhyParams\\(\\s*phitWidth\\s*=\\s*\\d+,\\s*flitWidth\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "mxu.count": {
+      "value": 2,
+      "unit": "MXU",
+      "status": "rtl",
+      "source": "atlas-npu diplomatic/top/AtlasCore.scala: mxu0 = SystolicArrayTop, mxu1 = InnerProductTreesTop",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/diplomatic/top/AtlasCore.scala",
+        "regex": "val mxu\\d+\\s*=\\s*Module\\(new (?:SystolicArrayTop|InnerProductTreesTop)\\(",
+        "count": true
+      }
+    },
+    "mxu.rows": {
+      "value": 32,
+      "unit": "row",
+      "status": "rtl",
+      "source": "atlas-npu atlas/common/MxuParams.scala arrayRows (MXU_ARRAY_ROWS, dot-product length)",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/common/MxuParams.scala",
+        "regex": "arrayRows:\\s*Int\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "mxu.cols": {
+      "value": 32,
+      "unit": "column",
+      "status": "rtl",
+      "source": "atlas-npu atlas/common/MxuParams.scala arrayCols (MXU_ARRAY_COLS, output lanes)",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/common/MxuParams.scala",
+        "regex": "arrayCols:\\s*Int\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "mxu.accum_rows": {
+      "value": 32,
+      "unit": "row",
+      "status": "rtl",
+      "source": "atlas-npu atlas/common/MxuParams.scala accumBufferRows",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/common/MxuParams.scala",
+        "regex": "accumBufferRows:\\s*Int\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "mxu.weight_slots": {
+      "value": 2,
+      "unit": "slot",
+      "status": "rtl",
+      "source": "atlas-npu atlas/common/MxuParams.scala weightSlotsPerMxu",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/common/MxuParams.scala",
+        "regex": "weightSlotsPerMxu:\\s*Int\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "mxu.input_format": {
+      "value": "E4M3",
+      "unit": "format",
+      "status": "rtl",
+      "source": "atlas-npu atlas/common/MxuParams.scala inputFmt",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/common/MxuParams.scala",
+        "regex": "val inputFmt:\\s*AtlasFPType\\s*=\\s*AtlasFPType\\.(\\w+)",
+        "parse": "str"
+      }
+    },
+    "mxu.accum_format": {
+      "value": "BF16",
+      "unit": "format",
+      "status": "rtl",
+      "source": "atlas-npu atlas/common/MxuParams.scala accumFmt",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/common/MxuParams.scala",
+        "regex": "val accumFmt:\\s*AtlasFPType\\s*=\\s*AtlasFPType\\.(\\w+)",
+        "parse": "str"
+      }
+    },
+    "vpu.lanes": {
+      "value": 16,
+      "unit": "BF16 lane",
+      "status": "rtl",
+      "source": "atlas-npu atlas/common/VpuParams.scala numLanes",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/common/VpuParams.scala",
+        "regex": "numLanes:\\s*Int\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "mreg.count": {
+      "value": 64,
+      "unit": "register",
+      "status": "rtl",
+      "source": "atlas-npu atlas/common/MregParams.scala numMreg",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/common/MregParams.scala",
+        "regex": "numMreg:\\s*Int\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "mreg.rows": {
+      "value": 32,
+      "unit": "row",
+      "status": "rtl",
+      "source": "atlas-npu atlas/common/MregParams.scala mregRows",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/common/MregParams.scala",
+        "regex": "mregRows:\\s*Int\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "mreg.row_bytes": {
+      "value": 32,
+      "unit": "B",
+      "status": "rtl",
+      "source": "atlas-npu atlas/common/MregParams.scala mregRowBytes",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/common/MregParams.scala",
+        "regex": "mregRowBytes:\\s*Int\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "mreg.banks": {
+      "value": 32,
+      "unit": "bank",
+      "status": "rtl",
+      "source": "atlas-npu atlas/common/MregParams.scala numMregBanks",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/common/MregParams.scala",
+        "regex": "numMregBanks:\\s*Int\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "vmem.bytes": {
+      "value": 1572864,
+      "unit": "B",
+      "status": "rtl",
+      "source": "atlas-npu atlas/scalar/ScalarCore.scala AtlasMemMap.VMEM_SIZE = 0x0018_0000 (1.5 MiB)",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/scalar/ScalarCore.scala",
+        "regex": "VMEM_SIZE\\s*=\\s*(0x[0-9a-fA-F_]+)",
+        "parse": "hex"
+      }
+    },
+    "vmem.banks": {
+      "value": 6,
+      "unit": "bank",
+      "status": "rtl",
+      "source": "atlas-npu atlas/scalar/ScalarCore.scala AtlasMemMap.VMEM_NUM_BANKS: contiguous 256 KiB blocks of the address space",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/scalar/ScalarCore.scala",
+        "regex": "VMEM_NUM_BANKS\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "vmem.line_bits": {
+      "value": 256,
+      "unit": "bit",
+      "status": "rtl",
+      "source": "atlas-npu atlas/common/VmemParams.scala lineWidthBits (one line per bank per cycle, 1RW)",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/common/VmemParams.scala",
+        "regex": "lineWidthBits:\\s*Int\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "vmem.compiler_window_bytes": {
+      "value": 786432,
+      "unit": "B",
+      "status": "software",
+      "source": "atlas-mlir python/atlas_mlir_native/penguin_sophialake.json resource atlas.data_banks_3_5: the compiler's data window is VMEM banks 3-5 (768 KiB); banks 0-2 hold staging. A compiler policy, not hardware; the default VMEM budget of Q_vmem_estimate.",
+      "rtl": {
+        "file": "atlas-mlir/penguin_sophialake.json",
+        "regex": "\"id\":\\s*\"atlas\\.data_banks_3_5\",[^{}]*?\"capacity_bytes\":\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "imem.bytes": {
+      "value": 131072,
+      "unit": "B",
+      "status": "rtl",
+      "source": "atlas-npu atlas/scalar/ScalarCore.scala AtlasMemMap.IMEM_SIZE",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/scalar/ScalarCore.scala",
+        "regex": "IMEM_SIZE\\s*=\\s*(0x[0-9a-fA-F_]+)",
+        "parse": "hex"
+      }
+    },
+    "dma.beat_bytes": {
+      "value": 32,
+      "unit": "B",
+      "status": "rtl",
+      "source": "atlas-npu atlas/common/DmaParams.scala beatBytes",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/common/DmaParams.scala",
+        "regex": "beatBytes:\\s*Int\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "dma.channels": {
+      "value": 8,
+      "unit": "channel",
+      "status": "rtl",
+      "source": "atlas-npu atlas/common/DmaParams.scala numChannels: 8 command slots behind one in-order issue pointer (DMA.scala commandQueue); more slots add no bandwidth",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/common/DmaParams.scala",
+        "regex": "numChannels:\\s*Int\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "dma.max_in_flight": {
+      "value": 64,
+      "unit": "beat",
+      "status": "rtl",
+      "source": "atlas-npu atlas/common/DmaParams.scala maxInFlight",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/common/DmaParams.scala",
+        "regex": "maxInFlight:\\s*Int\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "dma.max_transfer_bytes": {
+      "value": 4096,
+      "unit": "B",
+      "status": "rtl",
+      "source": "atlas-npu atlas/common/DmaParams.scala maxTransferBytes",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/common/DmaParams.scala",
+        "regex": "maxTransferBytes:\\s*Int\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "dram.base": {
+      "value": 2147483648,
+      "unit": "address",
+      "status": "rtl",
+      "source": "atlas-npu atlas/scalar/ScalarCore.scala AtlasMemMap.DRAM_BASE",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/scalar/ScalarCore.scala",
+        "regex": "DRAM_BASE\\s*=\\s*(0x[0-9a-fA-F_]+)L",
+        "parse": "hex"
+      }
+    },
+    "dram.bytes": {
+      "value": 17179869184,
+      "unit": "B",
+      "status": "rtl",
+      "source": "bringup-chipyard AtlasConfigs.scala EE290BringupHostConfig WithExtMemSize((1 << 30) * 16L); FASED FRFCFS16GBQuadRank (DDR3, FR-FCFS) on the bring-up side",
+      "rtl": {
+        "file": "bringup-chipyard/AtlasConfigs.scala",
+        "regex": "WithExtMemSize\\(\\(1 << 30\\) \\* (\\d+)L\\)",
+        "parse": "int",
+        "scale": 1073741824
+      }
+    },
+    "pmu.base": {
+      "value": 266240,
+      "unit": "address",
+      "status": "rtl",
+      "source": "pmu/tile_pmu_platform.h TILE_PMU_BASE (generated from this elaboration)",
+      "rtl": {
+        "file": "pmu/tile_pmu_platform.h",
+        "regex": "TILE_PMU_BASE \\(\\(uintptr_t\\)UINT64_C\\((0x[0-9a-fA-F]+)\\)\\)",
+        "parse": "hex"
+      }
+    },
+    "pmu.count": {
+      "value": 228,
+      "unit": "counter",
+      "status": "rtl",
+      "source": "pmu/tile_pmu_platform.h TILE_PMU_COUNTER_COUNT",
+      "rtl": {
+        "file": "pmu/tile_pmu_platform.h",
+        "regex": "TILE_PMU_COUNTER_COUNT (\\d+)u",
+        "parse": "int"
+      }
+    },
+    "pmu.bits": {
+      "value": 64,
+      "unit": "bit",
+      "status": "rtl",
+      "source": "pmu/tile_pmu_platform.h TILE_PMU_COUNTER_BITS",
+      "rtl": {
+        "file": "pmu/tile_pmu_platform.h",
+        "regex": "TILE_PMU_COUNTER_BITS (\\d+)u",
+        "parse": "int"
+      }
+    },
+    "mxu.tile_cycles": {
+      "value": 32,
+      "unit": "cycle",
+      "status": "derived",
+      "source": "atlas-npu atlas/mxu/sa/SystolicArraySequencer.scala and atlas/mxu/ipt/InnerProductTreesSequencer.scala: a 32x32x32 matmul streams its 32 activation rows in 32 issue cycles, the minimum stride. 1,024 MAC/cycle per MXU holds only under conditions: MXU0 needs alternating accumulators (one accumulator gives 512, mxu.sa_same_accumulator_stride); new weights every tile give 993 on MXU1; the drain costs 62 (MXU0) or 2 (MXU1) cycles per burst. 2,048 for both needs operands resident or reused in MREG: an LSU-fed kernel is capped at 91 % of one MXU and 46 % of both. npu_model PORT_CYCLES = 32 agrees.",
+      "check": "mxu.accum_rows",
+      "check_basis": "one activation row per cycle: a tile streams its accum_rows rows"
+    },
+    "vpu.issue_slots": {
+      "value": 2,
+      "unit": "slot",
+      "status": "rtl",
+      "source": "atlas-npu atlas/vector/VectorFSM.scala: two issue slots (slot1NewInst, slot2NewInst). Two single ops pair unless they share logic (vpu.shared_unit_groups); double ops (add, sub, mul, pairwise max and min, row reductions) take both read ports. npu_model ISSUE_SLOTS = 2 agrees.",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/vector/VectorFSM.scala",
+        "regex": "val slot\\d+NewInst = WireDefault",
+        "count": true
+      }
+    },
+    "vpu.tile_op_cycles": {
+      "value": 65,
+      "unit": "cycle",
+      "status": "derived",
+      "source": "atlas-npu VectorFSM: a slot is held for the operand rows (64 for a 1024-element BF16 pair at 16 lanes) plus the lane-box latency (1 for every arithmetic unit: mul, exp and sin/cos included) = 65 cycles. VFP8UNPACK takes 66 and the immediates 64 or 32 (compiled.VPU_OPS). npu_model agrees.",
+      "check": "mreg.rows * mreg.row_bytes // vpu.lanes + vpu.unit_latency",
+      "check_basis": "a 1024-element BF16 pair (rows x row_bytes / 2 B x 2 registers) over vpu.lanes lanes, plus the one-stage lane box"
+    },
+    "lsu.vload_cycles": {
+      "value": 35,
+      "unit": "cycle",
+      "status": "derived",
+      "source": "atlas-npu atlas/lsu/LSU.scala:193-330: VLOAD is 32 row transfers plus 3 cycles, 35 cycles issue-to-issue per 1 KiB register: the issue contract; the hardware accepts a new command at 34 (lsu.busy_cycles, the occupancy). npu_model agrees.",
+      "check": "mreg.rows + 3",
+      "check_basis": "32 row transfers plus 3 cycles of overhead"
+    },
+    "lsu.vstore_cycles": {
+      "value": 35,
+      "unit": "cycle",
+      "status": "derived",
+      "source": "atlas-npu atlas/lsu/LSU.scala:193-330: VSTORE 35 cycles issue-to-issue per 1 KiB, concurrent with VLOAD when the banks differ. npu_model agrees.",
+      "check": "mreg.rows + 3",
+      "check_basis": "32 row transfers plus 3 cycles of overhead"
+    },
+    "vpu.row_reduction_cycles": {
+      "value": 38,
+      "unit": "cycle",
+      "status": "derived",
+      "source": "atlas-npu VectorFSM and ReduSumRec: a row sum of a 1024-element pair takes both slots for 32 row reads plus a 6-stage adder tree (log2(32 lanes) + 1) = 38 cycles. Row max and min take 33 (vpu.row_maxmin_cycles), column reductions 129 (vpu.col_reduction_cycles).",
+      "check": "mreg.rows + (2 * vpu.lanes).bit_length()",
+      "check_basis": "32 row reads plus log2(2 x lanes) + 1 adder stages"
+    },
+    "serial_tl.beat_bytes": {
+      "value": 8,
+      "unit": "B",
+      "status": "rtl",
+      "source": "testchipip c807cad8 PeripheryTLSerial.scala:85-148, TLSerdes.scala:12-16: the serial-TL manager port carries 8 B TileLink beats (memory-bus width), 64 B max transfer; 32 B DMA requests reach it as 8 B beats. The width is EE290BaseConfig WithEdgeDataBits(64) = 8 B (testchipip TLSerdesser.STANDARD_TLBUNDLE_PARAMS also carries 64-bit data).",
+      "rtl": {
+        "file": "bringup-chipyard/AtlasConfigs.scala",
+        "regex": "WithEdgeDataBits\\((\\d+)\\)",
+        "parse": "int",
+        "scale": 0.125
+      }
+    },
+    "serial_tl.read_efficiency": {
+      "value": 0.26666666666666666,
+      "unit": "ratio",
+      "status": "derived",
+      "source": "testchipip TLChannelCompactor.scala:12-39, Serdes.scala:16-17,157-160: a 32 B AccessAckData is 1 header + 4 data beats, each beat 3 flits of 32 bit, each flit preceded by a 1-phit channel id: 30 link cycles of 4 B for 32 B of payload (32 / 120). Full duplex, so read data uses the inbound direction only.",
+      "check": "dma.beat_bytes / ((1 + dma.beat_bytes // serial_tl.beat_bytes) * serial_tl.flits_per_beat * serial_tl.phits_per_flit * serial_tl.phit_bits // 8)",
+      "check_basis": "32 B payload / ((header + 32 B / beat) beats x flits per beat x phits per flit x 4 B)"
+    },
+    "serial_tl.write_efficiency": {
+      "value": 0.26666666666666666,
+      "unit": "ratio",
+      "status": "derived",
+      "source": "testchipip TLChannelCompactor.scala, Serdes.scala: a 32 B PutFullData is 1 header + 4 data beats = 30 link cycles outbound (32 / 120); its AccessAck is 6 link cycles inbound.",
+      "check": "dma.beat_bytes / ((1 + dma.beat_bytes // serial_tl.beat_bytes) * serial_tl.flits_per_beat * serial_tl.phits_per_flit * serial_tl.phit_bits // 8)",
+      "check_basis": "32 B payload / ((header + 32 B / beat) beats x flits per beat x phits per flit x 4 B)"
+    },
+    "coherence.broadcast_trackers": {
+      "value": 4,
+      "unit": "tracker",
+      "status": "derived",
+      "source": "bringup-chipyard EE290SimConfig WithBroadcastManager (rocket-chip Broadcast.scala:243-250,429,493): 4 trackers, 64 B lines, one operation per line, a busy line blocks the single input; the DMA probe's D3 case measured the per-line serialization (measurement hub_line_serialization)",
+      "informational": true
+    },
+    "vpu.unit_latency": {
+      "value": 1,
+      "unit": "cycle",
+      "status": "rtl",
+      "source": "atlas-npu vector/laneBoxes/MulRec.scala: numIntermediateStages = 1 (the response is one register after the request); every arithmetic lane box has one stage",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/vector/laneBoxes/MulRec.scala",
+        "regex": "def numIntermediateStages\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "vpu.exp_latency": {
+      "value": 1,
+      "unit": "cycle",
+      "status": "rtl",
+      "source": "atlas-npu vector/laneBoxes/ExpLane.scala: numIntermediateStages = 1 (VEXP, VEXP2: one stage, not two)",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/vector/laneBoxes/ExpLane.scala",
+        "regex": "def numIntermediateStages\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "vpu.sincos_latency": {
+      "value": 1,
+      "unit": "cycle",
+      "status": "rtl",
+      "source": "atlas-npu vector/laneBoxes/SinCosVec.scala: numIntermediateStages = 1 (VSIN, VCOS: one stage)",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/vector/laneBoxes/SinCosVec.scala",
+        "regex": "def numIntermediateStages\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "vpu.shared_unit_groups": {
+      "value": 7,
+      "unit": "group",
+      "status": "rtl",
+      "source": "atlas-npu vector/VectorFSM.scala opsShareLogic: two single ops pair in the two slots unless they are the same op or both use one of these 7 groups (add/sub/row-sum, exp, sin/cos, square/cube, pairwise max with column max, pairwise min with column min, immediates)",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/vector/VectorFSM.scala",
+        "regex": "\\(opUses\\w+\\(a\\) && opUses\\w+\\(b\\)\\)",
+        "parse": "int",
+        "count": true
+      }
+    },
+    "vpu.row_maxmin_cycles": {
+      "value": 33,
+      "unit": "cycle",
+      "status": "derived",
+      "source": "atlas-npu VectorFSM and RowMax/RowMin lane boxes: a row max or min of a 1024-element pair reads 32 rows and takes both slots, 32 + 1 cycles",
+      "check": "mreg.rows + vpu.unit_latency",
+      "check_basis": "32 row reads plus the one-stage lane box"
+    },
+    "vpu.col_reduction_last_row": {
+      "value": 127,
+      "unit": "row index",
+      "status": "rtl",
+      "source": "atlas-npu vector/VectorFSM.scala readLim1: a column reduction reads the register pair twice (rows 0 to 127)",
+      "rtl": {
+        "file": "atlas-npu/src/main/scala/atlas/vector/VectorFSM.scala",
+        "regex": "readLim1\\s*=\\s*Mux\\(isColReduce1,\\s*(\\d+)\\.U",
+        "parse": "int"
+      }
+    },
+    "vpu.col_reduction_cycles": {
+      "value": 129,
+      "unit": "cycle",
+      "status": "derived",
+      "source": "atlas-npu VectorFSM: column reductions (VREDSUM/VREDMAX/VREDMIN_BF16) hold one slot for 128 row reads plus the lane-box stage: 7.9 element ops per cycle per slot",
+      "check": "vpu.col_reduction_last_row + 1 + vpu.unit_latency",
+      "check_basis": "128 row reads plus one stage"
+    },
+    "vpu.fp8unpack_cycles": {
+      "value": 66,
+      "unit": "cycle",
+      "status": "derived",
+      "source": "atlas-npu vector/laneBoxes/FP8Unpack.scala: each FP8 row comes out as two BF16 beats, so the last of 64 writes lands at 2 x 32 + 2 = 66 (pmu_check: 2 VPU commands, 132 active cycles)",
+      "check": "2 * mreg.rows + 2",
+      "check_basis": "two output beats per input row, plus the read and the stage"
+    },
+    "xlu.busy_cycles": {
+      "value": 65,
+      "unit": "cycle",
+      "status": "derived",
+      "source": "atlas-npu xlu/XLU.scala: Idle accepts, 32 read requests (cycles 1-32), the last response (33), 32 writes (34-65): xlu.active 65 cycles per transpose; commands are accepted only in Idle (the source comment says 64)",
+      "check": "2 * mreg.rows + 1",
+      "check_basis": "32 reads, one response cycle, 32 writes"
+    },
+    "xlu.transpose_cycles": {
+      "value": 66,
+      "unit": "cycle",
+      "status": "derived",
+      "source": "atlas-npu xlu/XLU.scala: back in Idle at cycle 66, so one transpose per 66 cycles issue to issue",
+      "check": "2 * mreg.rows + 2",
+      "check_basis": "busy cycles plus the return to Idle"
+    },
+    "mxu.sa_pipeline_latency": {
+      "value": 62,
+      "unit": "cycle",
+      "status": "derived",
+      "source": "atlas-npu mxu/sa/SystolicArray.scala:94-95: output valid = ShiftRegister(computeReq.valid, rows + cols - 2)",
+      "check": "mxu.rows + mxu.cols - 2",
+      "check_basis": "systolic skew of a 32 x 32 array"
+    },
+    "mxu.ipt_pipeline_latency": {
+      "value": 2,
+      "unit": "cycle",
+      "status": "rtl",
+      "source": "atlas-npu chipyard/config/WithInnerProductTrees.scala pipelineDepth = 2 (one pipeline cut in the inner-product trees)",
+      "rtl": {
+        "file": "atlas-npu/chipyard/config/WithInnerProductTrees.scala",
+        "regex": "pipelineDepth:\\s*Int\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "mxu.matmul_busy_cycles_mxu0": {
+      "value": 94,
+      "unit": "cycle",
+      "status": "derived",
+      "source": "atlas-npu SystolicArraySequencer.scala:658 computeBusy: an isolated matmul streams 32 rows then drains the 62-cycle systolic pipeline (\"last row-writeback lands at T0+94\"); pmu_check: 1 matmul, mxu0.compute_cycles 94",
+      "check": "mxu.accum_rows + mxu.sa_pipeline_latency",
+      "check_basis": "32 issue cycles plus the array pipeline"
+    },
+    "mxu.matmul_busy_cycles_mxu1": {
+      "value": 34,
+      "unit": "cycle",
+      "status": "derived",
+      "source": "atlas-npu InnerProductTreesSequencer.scala:685 computeBusy: 32 issue cycles plus the 2-cycle tree pipeline; TL100: mxu1.compute_cycles = 34 x matmuls on K32, K64 and TinyLlama",
+      "check": "mxu.accum_rows + mxu.ipt_pipeline_latency",
+      "check_basis": "32 issue cycles plus the tree pipeline"
+    },
+    "mxu.sa_same_accumulator_stride": {
+      "value": 64,
+      "unit": "cycle",
+      "status": "derived",
+      "source": "atlas-npu SystolicArraySequencer.scala:250-256,289: a matmul on the accumulator another is filling waits for the registered row-0 writeback (cycle 63 + 1), so one accumulator chain on MXU0 issues every 64 cycles: 50 % of its peak; alternating accumulators reach the 32-cycle stride",
+      "check": "mxu.rows + mxu.cols",
+      "check_basis": "row 0 written back at rows + cols - 1, seen a cycle later"
+    },
+    "lsu.busy_cycles": {
+      "value": 34,
+      "unit": "cycle",
+      "status": "derived",
+      "source": "atlas-npu lsu/LSU.scala:193-194,249-284: busy (registered) covers cycles 1-34 of a VLOAD or VSTORE: 32 row transfers, the registered response and the registered write; TL100: lsu.v*_active_cycles = 34 x commands on every run",
+      "check": "mreg.rows + 2",
+      "check_basis": "32 rows plus two register stages"
+    },
+    "serial_tl.tl_address_bits": {
+      "value": 64,
+      "unit": "bit",
+      "status": "rtl",
+      "source": "testchipip TLSerdes.scala STANDARD_TLBUNDLE_PARAMS addressBits",
+      "rtl": {
+        "file": "testchipip/TLSerdes.scala",
+        "regex": "addressBits\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "serial_tl.tl_size_bits": {
+      "value": 8,
+      "unit": "bit",
+      "status": "rtl",
+      "source": "testchipip TLSerdes.scala STANDARD_TLBUNDLE_PARAMS sizeBits",
+      "rtl": {
+        "file": "testchipip/TLSerdes.scala",
+        "regex": "sizeBits\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "serial_tl.tl_source_bits": {
+      "value": 8,
+      "unit": "bit",
+      "status": "rtl",
+      "source": "testchipip TLSerdes.scala STANDARD_TLBUNDLE_PARAMS sourceBits",
+      "rtl": {
+        "file": "testchipip/TLSerdes.scala",
+        "regex": "sourceBits\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "serial_tl.tl_channels": {
+      "value": 5,
+      "unit": "channel",
+      "status": "rtl",
+      "source": "testchipip PeripheryTLSerial.scala tlChannels: 5 TileLink channels share the link, so the channel id fits one phit",
+      "rtl": {
+        "file": "testchipip/PeripheryTLSerial.scala",
+        "regex": "val tlChannels\\s*=\\s*(\\d+)",
+        "parse": "int"
+      }
+    },
+    "serial_tl.flits_per_beat": {
+      "value": 3,
+      "unit": "flit",
+      "status": "derived",
+      "source": "testchipip TLChannelCompactor.scala:12-39, Serdes.scala:16-17: the A-channel header (3 opcode + 3 param + size + source + address bits, plus head and tail) is 88 bits, 3 flits of 32 bit; a D beat (67 bits) also takes 3",
+      "check": "(3 + 3 + serial_tl.tl_size_bits + serial_tl.tl_source_bits + serial_tl.tl_address_bits + 2 - 1) // serial_tl.flit_bits + 1",
+      "check_basis": "ceil(88 / flit_bits)"
+    },
+    "serial_tl.phits_per_flit": {
+      "value": 2,
+      "unit": "phit",
+      "status": "derived",
+      "source": "testchipip Serdes.scala:157-160: each flit is preceded by a 1-phit channel id (3 bits for 5 channels) and fits one 32-bit phit",
+      "check": "1 + (serial_tl.flit_bits - 1) // serial_tl.phit_bits + 1",
+      "check_basis": "one id phit plus ceil(flit / phit) data phits"
+    }
+  },
+  "measurements": [
+    {
+      "id": "dma_probe",
+      "quantity": "dram.sustained_bytes_per_cycle",
+      "value": 0.13056398268359592,
+      "read": 0.1131997180926763,
+      "write": 0.13056398268359592,
+      "mixed": 0.12099461645434778,
+      "unit": "B/cycle",
+      "status": "measured",
+      "role": "bound",
+      "description": "measured sustained DMA (probe): 4 KiB commands, 8 outstanding",
+      "formula": "PMU bytes / window cycles per stream: read 16777216 / 148208991, write 16777216 / 128498041, mixed (8388608 read + 8388608 write) / 138660847; value = the faster stream, the largest total rate of any mix when reads and writes take turns (read / B_read + write / B_write cycles)",
+      "conditions": "examples/perf/dma-probe on agfi-01801609946571cda, 2026-12-04: three streams of 16 MiB in 4 KiB DMA commands with 8 outstanding, DMA alone, every PMU and data check passed. The mixed stream ran within 0.3 % of read / B_read + write / B_write",
+      "receipt": {
+        "run": "@tl100-dma-probe/runs/tl100-20261204",
+        "inputs": [
+          {
+            "path": "runs/tl100-20261204/uart.log",
+            "sha256": "f20355997b53324af6c95e4cc36c5c49d4dc6dddc8386fb27bec6eb81e267aa3"
+          },
+          {
+            "path": "dma_probe.elf",
+            "sha256": "3831ebb46ec3bd7f3f93a8c8bdb385513fb78fd2053d66729c04059fe4123e16"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dma_round_trip",
+      "quantity": "dma.unloaded_round_trip_cycles",
+      "value": 420.3515625,
+      "read": 420.3515625,
+      "write": 343.703125,
+      "unit": "cycle",
+      "status": "measured",
+      "description": "unloaded DMA round trip at the DMA port, A-fire to D-fire (L_unloaded; value = read)",
+      "formula": "PMU latency sum / completed transactions of 256 isolated sequential 32 B beats: read 107610 / 256, write 87988 / 256",
+      "conditions": "DMA probe case D1 on agfi-0e5d7466c02e60734 (the same TL100 design, built again), 2026-12-04, every check passed: medians 411 read and 336 write; at a 4 KiB stride 462.5 and 391.0 (DRAM row misses)",
+      "receipt": {
+        "run": "@tl100-dma-probe-d1d3 (dma-probe.uartlog)",
+        "inputs": [
+          {
+            "path": "dma-probe.uartlog",
+            "sha256": "23abcf6c754be16c24291dcb1dfd03d63d3b44786d6c0b1981ab17617432b412"
+          },
+          {
+            "path": "dma_probe.elf",
+            "sha256": "ce4b1917f4e69c78897669876d6a39bd2fe8c79bac39d2ff5168f9de48216b6d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hub_line_serialization",
+      "quantity": "dma.hub_stride_bytes_per_cycle",
+      "value": null,
+      "unit": "B/cycle",
+      "status": "measured",
+      "role": "reference",
+      "description": "one-beat DMA commands at three address strides (8 reads or 7 writes outstanding)",
+      "read": {
+        "32": 0.11268477459090386,
+        "64": 0.20732023662649077,
+        "4096": 0.20753360672609528
+      },
+      "write": {
+        "32": 0.12974920206065726,
+        "64": 0.20644509673957642,
+        "4096": 0.20770378838398273
+      },
+      "formula": "PMU bytes / window cycles at each address stride in bytes (DMA probe D3)",
+      "conditions": "DMA probe case D3, same run as dma_round_trip: at a 32 B stride two beats share a 64 B line and the coherence hub serializes them (requests refused in about 99 % of cycles), as the sequential streams of dma_probe; at 64 B and 4 KiB the hub never refuses and the framed link limits (97 % of dram.link_read_bytes_per_cycle)",
+      "receipt": {
+        "run": "@tl100-dma-probe-d1d3 (dma-probe.uartlog)",
+        "inputs": [
+          {
+            "path": "dma-probe.uartlog",
+            "sha256": "23abcf6c754be16c24291dcb1dfd03d63d3b44786d6c0b1981ab17617432b412"
+          },
+          {
+            "path": "dma_probe.elf",
+            "sha256": "ce4b1917f4e69c78897669876d6a39bd2fe8c79bac39d2ff5168f9de48216b6d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "k64_dma",
+      "quantity": "dram.observed_bytes_per_cycle",
+      "value": 0.08672,
+      "unit": "B/cycle",
+      "status": "measured",
+      "description": "K64 DMA, 1 KiB fenced transfers: reference rate (lower bound on sustained)",
+      "formula": "(dma.read.bytes_completed + dma.write.bytes_completed) / dma.outstanding_cycles = 6144 / 70845",
+      "conditions": "6 DMA commands of 1 KiB, each followed by a fence; mean 5.13 beats in flight; mean read latency 2,132 cycles; request backpressure 85% of DMA-active cycles. Not a streaming probe.",
+      "receipt": "@k64-matmul/runs/tl100-20261201/receipt.json (artifacts/k64-matmul, sha256 5ef46f02fc58f9da5de0b4072d5ca8f2a9eecda00ed450e006c42a8c0783a710)",
+      "role": "reference"
+    }
+  ],
+  "notes": [
+    "The overlay differs from the taped-out atlas-npu 0079c05 only in performance instrumentation (PMU events, DMA latency tracker, perf wires). Compute and memory timing are those of the taped-out RTL.",
+    "The guest has no direct DRAM port: every DMA beat crosses the 32-bit serial TileLink to the 100 MHz bring-up side. The DRAM roof is therefore set by that link, its protocol and its in-flight limit, not by DDR3.",
+    "FireSim scheduler limit: +max-cycles is parsed with atoi and narrowed to int32 by the bundled driver, so a single run is limited to about 2^31 target cycles unless a wall-clock watchdog is used.",
+    "DRAM roofs on TL100: the measured sustained DMA rate (measurements: dma_probe) is the roof bounds use. The serial TileLink roofs (the dram.link_* and serial_tl.* quantities) are derived upper bounds. The DMA probe measured why sequential DMA stays below them (hub_line_serialization): the rocket-chip broadcast coherence hub takes one operation per 64 B line, so the two 32 B beats of a line serialize and a sequential stream runs at about 0.113 B/cycle read; one beat per line runs at 97 % of the framed link. Host (Shuttle, Saturn) traffic crosses the same link and is not counted by the PMU. The K64 rate under measurements is a reference rate, not a roof.",
+    "PMU event counters advance only while execRun is set and stop at ECALL even while a unit is still busy; core.instructions_retired, the DMA and the IMEM counters are always on. On a contract violation the VPU overwrites the command in flight, while the MXU, LSU and XLU drop the new one."
+  ]
+}

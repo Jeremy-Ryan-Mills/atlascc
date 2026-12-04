@@ -8,8 +8,12 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = ["atlas-mlir[oot]"]
 
+[project.optional-dependencies]
+perf = ["matplotlib>=3.8"]
+
 [project.scripts]
 atlascc = "atlascc.cli:main"
 
 [tool.setuptools.package-data]
 "atlascc.runner" = ["atlas-soc.cfg", "openocd-builds.json"]
+"atlascc.perf" = ["platforms/*.json"]

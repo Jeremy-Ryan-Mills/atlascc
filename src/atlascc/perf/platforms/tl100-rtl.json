@@ -1,0 +1,45 @@
+{
+  "schema": "atlas.platform",
+  "id": "tl100-rtl",
+  "inherits": "tl100",
+  "name": "Penguin26 TL100 in chipyard RTL simulation (VCS, Verilator, Xcelium)",
+  "kind": "rtl-sim",
+  "summary": "The TL100 target (Penguin26 as taped out, tethered over its 32-bit serial TileLink to the bring-up host whose buses and serial-TL clock run at 100 MHz; chip at 500 MHz) simulated as chipyard RTL instead of on FireSim. Every chip fact, the serial-TL width and the clocks are those of tl100, so compute timing and the serial-TL roofs carry over. The host side differs: the chipyard harness TSI and DRAM models replace FireSim's UART-TSI bridge and FASED, so the DRAM-side bandwidth is not tl100's and is unconfirmed here.",
+  "simulation": {
+    "kind": "chipyard RTL simulation",
+    "simulators": "vcs, verilator, xcelium",
+    "chip": "Penguin26 (chipyard EE290SimPeripheralConfig: no memory port, DRAM over the 32-bit serial-TL)",
+    "host": "bring-up host (chipyard EE290BringupHostConfig) with its buses and the serial-TL clock it drives at 100 MHz, as FireSimPenguin26BringupHost100Config sets them",
+    "reference_config": "chipyard TetheredEE290Config with the bring-up side (buses and serial-TL clock) at 100 MHz; the stock config runs it at 500 MHz",
+    "tsi": "chipyard harness SimTSI over UART-TSI (WithSimTSIToUARTTSI), not FireSim's UART-TSI bridge",
+    "dram": "chipyard harness memory model of the bring-up host, not FASED; its timing depends on the build and is not confirmed here"
+  },
+  "bitstream": null,
+  "facts": {
+    "dram.bytes": {
+      "value": 17179869184,
+      "unit": "B",
+      "status": "rtl",
+      "source": "bringup-chipyard AtlasConfigs.scala EE290BringupHostConfig WithExtMemSize((1 << 30) * 16L): the bring-up host's memory size; in RTL simulation its timing is the chipyard harness model, not FASED",
+      "rtl": {
+        "file": "bringup-chipyard/AtlasConfigs.scala",
+        "regex": "WithExtMemSize\\(\\(1 << 30\\) \\* (\\d+)L\\)",
+        "parse": "int",
+        "scale": 1073741824
+      }
+    },
+    "dram.sustained_bytes_per_cycle": {
+      "value": null,
+      "unit": "B/cycle",
+      "status": "unconfirmed",
+      "source": "Not measured. Run examples/perf/dma-probe in this simulation and add the result to this file's measurements with quantity dram.sustained_bytes_per_cycle (it becomes B_sustained)."
+    }
+  },
+  "measurements": [],
+  "notes": [
+    "Inherits tl100: every chip-side fact, the serial-TL width and both clocks are the same RTL facts, read from the same RTL sources. A simulation at other clocks (for example the stock TetheredEE290Config, bring-up side at 500 MHz) is not this platform.",
+    "The serial-TL roofs still apply: raw 0.8 B/cycle per direction and 0.213 B/cycle after TileLink-over-serial framing for a pure read or write stream come from the chip side (link width, protocol, clocks).",
+    "DRAM side unconfirmed: tl100's DRAM is FASED behind the bring-up host; here it is the chipyard harness memory model. tl100's measurements (K64 observed DMA rate) do not carry over. Run examples/perf/dma-probe in the simulation to measure B_sustained and add it as a measurement.",
+    "Runs of this platform have source rtl-sim and name their simulator (vcs, verilator or xcelium) in run.json."
+  ]
+}
