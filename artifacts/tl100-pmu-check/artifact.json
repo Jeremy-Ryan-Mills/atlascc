@@ -1,0 +1,27 @@
+{
+ "schema": "atlas.perf.artifact",
+ "name": "tl100-pmu-check",
+ "kind": "probe",
+ "description": "The image owner's pmu_check program on TL100: a PMU listing (no STATUS window), the only recorded run with MXU0, VPU and VMEM contention activity",
+ "workload": "pmu_check main.c: one MXU0 weight push, matmul, BF16 pop and two FP8 pops, one BF16 accumulator push, 4 VLOADs, 8 VSTOREs, 2 VFP8UNPACKs; the readout lists the non-zero counters",
+ "build": {
+  "commits": null,
+  "command": null,
+  "sources": [
+   "out/experiments/atlas/tl100/f2-smoke/pmu-check.uartlog"
+  ],
+  "platform": "tl100"
+ },
+ "inputs": {},
+ "files": [
+  {
+   "path": "pmu-check.uartlog",
+   "bytes": 9874,
+   "sha256": "cc3dfea60d6e580597297c1c00450d367fba5116ff7760f30d1ef4fba8b4dfa8",
+   "locations": [
+    "out/experiments/atlas/tl100/f2-smoke/pmu-check.uartlog"
+   ]
+  }
+ ],
+ "runs": []
+}

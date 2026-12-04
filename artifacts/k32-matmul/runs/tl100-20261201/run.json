@@ -1,0 +1,11 @@
+{
+ "schema": "atlas.perf.run",
+ "platform": "tl100",
+ "source": "firesim-fpga",
+ "date": "2026-12-01",
+ "exit_status": 0,
+ "bitstream": "agfi-01801609946571cda",
+ "hw_config": "penguin26_rpmu_tethered_tl100_frfcfs_f2",
+ "elf_sha256": "bfe9280f4143fd66b1724dd4059abcb964712342c57c85b0aceb2bc5c37e26c7",
+ "results": "out/experiments/atlas/tl100/f2-smoke"
+}

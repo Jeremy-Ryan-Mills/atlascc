@@ -1,0 +1,210 @@
+{
+ "schema": "atlas.perf.artifact",
+ "name": "tinyllama-tl100-tiles",
+ "kind": "model",
+ "description": "TinyLlama-1.1B on TL100: the 4 Atlas tile programs, deployment.json and dispatch source of the cpu-order deployment, and the 1.3 GB ELF that ran",
+ "workload": "TinyLlama-1.1B-Chat, batch 1: 32-token prefill and one decode step (22 layers each), 64-slot static KV cache, LM head on the host; 396 accelerator calls, 35,904 tile launches on MXU1",
+ "build": {
+  "design_sha256": "fba7d5d7862e46c47dedb375d7044c6f09e5aeba3487f40f65c7229e7fce959e",
+  "isa_sha256": "40248cb78e6cabb43c734411b2d4d6a6e296928c4f4e598887108a2c0b8e9485",
+  "commits": null,
+  "command": null,
+  "sources": [
+   "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled"
+  ],
+  "platform": "tl100"
+ },
+ "inputs": {
+  "compiled": "compiled",
+  "elf": "chip.elf"
+ },
+ "files": [
+  {
+   "path": "chip.elf",
+   "bytes": 1387128568,
+   "sha256": "0dc62b937a3478259707a751d6eb56979f01c7de8fb62870e027191b278fff47",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-trace/chip.elf"
+   ]
+  },
+  {
+   "path": "compiled/application/deployment.json",
+   "bytes": 237865,
+   "sha256": "78c86ae75a15a751299447c4a1aae1941255ff86de86097905c1e4df15158d86",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/application/deployment.json"
+   ]
+  },
+  {
+   "path": "compiled/application/handoff/abi.json",
+   "bytes": 57631,
+   "sha256": "f917403d9ae381b1fd4d5a34dbe0e992d0ce92063d1d2e9e1d590bb9f87d8968",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/application/handoff/abi.json"
+   ]
+  },
+  {
+   "path": "compiled/application/handoff/capsule_combined.c",
+   "bytes": 2220783,
+   "sha256": "d02e77a134b5294aa31fad5968fa8713908150ed20970b8582ad1c196d708afe",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/application/handoff/capsule_combined.c"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-0/compiled/abi.json",
+   "bytes": 18284,
+   "sha256": "3658c8a4f8db02743e3141cf4c566eff4e6e808d1b08f3b75b7a34a597f19a89",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/oot/tile-0/compiled/abi.json"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-0/compiled/compile.json",
+   "bytes": 1272,
+   "sha256": "4e34b73baa7babc5f4deb61da756065af83b2188d16defe059aa84fe5a0fd2b2",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/oot/tile-0/compiled/compile.json"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-0/compiled/machine.mlir",
+   "bytes": 478041,
+   "sha256": "1d465a590c34a4e67d30c0a84f03b8a4f6e803650b2304f702add719a9c7df99",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/oot/tile-0/compiled/machine.mlir"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-0/compiled/program.bin",
+   "bytes": 4872,
+   "sha256": "013bd05a4e41aa207197fa8372ac81b84ae507c5c9d41feddf0dfe97bc88d822",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/oot/tile-0/compiled/program.bin"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-1/compiled/abi.json",
+   "bytes": 1026,
+   "sha256": "f0436ddc6ba95a2a4612389512d4b988aa3811135ddef613f2bb167ebb8732b9",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/oot/tile-1/compiled/abi.json"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-1/compiled/compile.json",
+   "bytes": 1258,
+   "sha256": "1419b4e5bf1fc31741517000352c362cbfe9f5ddd5a86d8bd663c7dcd2e91151",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/oot/tile-1/compiled/compile.json"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-1/compiled/machine.mlir",
+   "bytes": 21507,
+   "sha256": "ce1ac68c2874f7afc52f922de6f46c99d0d335ec50e98b870533ff8a0129ec47",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/oot/tile-1/compiled/machine.mlir"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-1/compiled/program.bin",
+   "bytes": 220,
+   "sha256": "f8496415ec00356be9b8754b82c0550d70daa3d254e6fb1851f8e59aac4d7b01",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/oot/tile-1/compiled/program.bin"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-2/compiled/abi.json",
+   "bytes": 18147,
+   "sha256": "a95ffd3af571efc87eac3046da5a7bd0adfac55f07c537f9b803ee6cdd39f79a",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/oot/tile-2/compiled/abi.json"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-2/compiled/compile.json",
+   "bytes": 1279,
+   "sha256": "0d6d4e2c93eaf9f22ab5a2c50561533430f06a5ceb43389dfb880643f42a1666",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/oot/tile-2/compiled/compile.json"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-2/compiled/machine.mlir",
+   "bytes": 476804,
+   "sha256": "ba2e9742c806f0083b4b1ff6c1a7a6b7b2192caf47d7a2eaa9a3f4a32f307d2f",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/oot/tile-2/compiled/machine.mlir"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-2/compiled/program.bin",
+   "bytes": 4864,
+   "sha256": "d4d7491b3712dcdbd9c97c4b25917c7a4bb5a8664913e61b58123f711a79361d",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/oot/tile-2/compiled/program.bin"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-3/compiled/abi.json",
+   "bytes": 14228,
+   "sha256": "65a848b78a9d881d35b1c06f7c66aa71a75c3d1806a74ceb05d2bafc2eec1ed4",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/oot/tile-3/compiled/abi.json"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-3/compiled/compile.json",
+   "bytes": 1278,
+   "sha256": "99020ef390a1cbe427fa533c019457fcc841dba7b85db367ee64ed7eef89feda",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/oot/tile-3/compiled/compile.json"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-3/compiled/machine.mlir",
+   "bytes": 372791,
+   "sha256": "5d7ddfe46f770288b592598b2ade7dd7b0b12e8aeb748b70c9e29f4bc70ef348",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/oot/tile-3/compiled/machine.mlir"
+   ]
+  },
+  {
+   "path": "compiled/oot/tile-3/compiled/program.bin",
+   "bytes": 3812,
+   "sha256": "3113e685b7cdef501fb666250a1d8a50c00c604b2fb71641ac99ff25995cba35",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-deployment/compiled/oot/tile-3/compiled/program.bin"
+   ]
+  },
+  {
+   "path": "runs/tl100-20261202/HW_CFG_SUMMARY",
+   "bytes": 256,
+   "sha256": "273882ade8240d8a29885252895fc3af2f47948766ef45df755e5d742abc2634",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-trace/run/merlin-tinyllama.HW_CFG_SUMMARY"
+   ]
+  },
+  {
+   "path": "runs/tl100-20261202/receipt.json",
+   "bytes": 20851,
+   "sha256": "0a2fedf5a2b74b38bbca9217852abfba755bcff7d031e6722060243483fb48b0",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-trace/run/receipt.json"
+   ]
+  },
+  {
+   "path": "runs/tl100-20261202/uart.log",
+   "bytes": 22937,
+   "sha256": "738005aadf7b74f4bd85b2ee4fd426732f55ee6db7daad6932ff89cca1efc91e",
+   "locations": [
+    "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-trace/run/merlin-tinyllama.uartlog"
+   ]
+  }
+ ],
+ "runs": [
+  "tl100-20261202"
+ ]
+}

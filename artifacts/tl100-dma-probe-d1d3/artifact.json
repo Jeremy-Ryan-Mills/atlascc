@@ -1,0 +1,47 @@
+{
+ "schema": "atlas.perf.artifact",
+ "name": "tl100-dma-probe-d1d3",
+ "kind": "probe",
+ "description": "TL100 DMA probe cases D1 (unloaded round trip) and D3 (hub per-line serialization), run on agfi-0e5d7466c02e60734, the same design built again; DP records, no STATUS window",
+ "workload": "D1: 256 isolated 32 B reads and writes, sequential and at a 4 KiB stride; D3: one-beat commands at strides of 32 B, 64 B and 4 KiB, 8 reads or 7 writes outstanding",
+ "build": {
+  "commits": null,
+  "command": "probe v2 (.tmp/dma-probe-v2/src, not merged into examples/perf/dma-probe)",
+  "sources": [
+   "out/experiments/atlas/tl100/dma-probe/run-f2-usw2-20261204T014825Z-d1d3/dma_probe.elf",
+   "out/experiments/atlas/tl100/dma-probe/run-f2-usw2-20261204T014825Z-d1d3/dma-probe.uartlog",
+   "out/experiments/atlas/tl100/dma-probe/run-f2-usw2-20261204T014825Z-d1d3/results-workload/2026-12-04--01-52-53-tl100-20261204T014825Z-1153/tl100-20261204T014825Z-11530/HW_CFG_SUMMARY"
+  ],
+  "platform": "tl100"
+ },
+ "inputs": {
+  "elf": "dma_probe.elf"
+ },
+ "files": [
+  {
+   "path": "HW_CFG_SUMMARY",
+   "bytes": 256,
+   "sha256": "3e336dd02ce1f41892127d34063923a5056195d735879e2b5a8e149ab303b7be",
+   "locations": [
+    "out/experiments/atlas/tl100/dma-probe/run-f2-usw2-20261204T014825Z-d1d3/results-workload/2026-12-04--01-52-53-tl100-20261204T014825Z-1153/tl100-20261204T014825Z-11530/HW_CFG_SUMMARY"
+   ]
+  },
+  {
+   "path": "dma-probe.uartlog",
+   "bytes": 3831,
+   "sha256": "23abcf6c754be16c24291dcb1dfd03d63d3b44786d6c0b1981ab17617432b412",
+   "locations": [
+    "out/experiments/atlas/tl100/dma-probe/run-f2-usw2-20261204T014825Z-d1d3/dma-probe.uartlog"
+   ]
+  },
+  {
+   "path": "dma_probe.elf",
+   "bytes": 26920,
+   "sha256": "ce4b1917f4e69c78897669876d6a39bd2fe8c79bac39d2ff5168f9de48216b6d",
+   "locations": [
+    "out/experiments/atlas/tl100/dma-probe/run-f2-usw2-20261204T014825Z-d1d3/dma_probe.elf"
+   ]
+  }
+ ],
+ "runs": []
+}

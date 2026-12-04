@@ -1,0 +1,12 @@
+{
+ "schema": "atlas.perf.run",
+ "platform": "tl100",
+ "source": "firesim-fpga",
+ "date": "2026-12-02",
+ "exit_status": 0,
+ "bitstream": "agfi-01801609946571cda",
+ "hw_config": "penguin26_rpmu_tethered_tl100_frfcfs_f2",
+ "elf_sha256": "0dc62b937a3478259707a751d6eb56979f01c7de8fb62870e027191b278fff47",
+ "results": "out/experiments/atlas/tl100/tinyllama-cpu-order/f2-trace/run",
+ "notes": "Region-traced rebuild (TL100 TRACE markers) of the f2-deployment kit ELF, parent elf sha256 2a7b23017421de386ca259cbe9387d586c5957b6a5d4b7d029fc82f676e4ab73; same four tile images. The FireSim job exited 124 (the wall-clock watchdog's timeout) after the guest printed STATUS 0 and COMPLETE; status.json records 90 verified output hashes."
+}

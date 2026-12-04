@@ -1,0 +1,11 @@
+{
+ "schema": "atlas.perf.run",
+ "platform": "tl100",
+ "source": "firesim-fpga",
+ "date": "2026-12-04",
+ "exit_status": 0,
+ "bitstream": "agfi-01801609946571cda",
+ "hw_config": "penguin26_rpmu_tethered_tl100_frfcfs_f2",
+ "results": "out/experiments/atlas/tl100/dma-probe/run-merlin-tl100-20261204t0026",
+ "elf_sha256": "3831ebb46ec3bd7f3f93a8c8bdb385513fb78fd2053d66729c04059fe4123e16"
+}
