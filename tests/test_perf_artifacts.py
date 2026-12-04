@@ -11,7 +11,7 @@ from artifact_files import path
 
 ARTIFACTS = Path(__file__).parents[1] / 'artifacts'
 NAMES = {'k32-matmul', 'k64-matmul', 'tinyllama-tl100-tiles', 'tl100-dma-probe', 'tl100-dma-probe-d1d3',
-         'tl100-dma-probe-sweep', 'tl100-pmu-check'}
+         'tl100-dma-probe-sweep', 'tl100-pmu-check', 'tl100-resident-kernels'}
 
 
 class ManifestTests(unittest.TestCase):

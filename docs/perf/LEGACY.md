@@ -50,7 +50,7 @@ Counts come from `atlascc perf intensity <graph> --level layer` on the SmolVLA g
 
 | Deck claim | Deck value | Re-derived by | Status |
 | --- | --- | --- | --- |
-| Connected MLP tile, useful MXU | 45.6 % | `mxu0.utilization_model` of the U250 run (job 4059), not `tl100`; the window had no DRAM traffic, so it qualifies as `kernel_utilization_resident` | basis |
+| Connected MLP tile, useful MXU | 45.6 % | `mxu0.utilization_model` of the U250 run (job 4059); the window had no DRAM traffic, so it qualifies as `kernel_utilization_resident`. Reproduced on `tl100` on 2026-12-04: the same 66 programs ran in 206,572 cycles with the same output hash as RTL simulation (artifact `tl100-resident-kernels`, line R1) | basis, reproduced |
 | Breakdown useful / padding / fill+drain+weight push / idle | 45.6 / 17.3 / 16.3 / 20.8 % | MXU cycle accounting (METHODOLOGY definition 6): padding is K 720 -> 736 only, the rest is fill and drain | corrected |
 | "Max for this tile: 78 %" (50 of 64 rows) | 78 % | the tile's padding bound (`compute_only.padding_bound`); 78 % belongs to a 50-token layer padded to 64 rows, a different shape | corrected |
 | Useful VPU, SiLU x up | 68.2 % (16 elem/cycle peak) | `vpu.utilization_model` needs the op mix, which was not recorded | not re-derivable |

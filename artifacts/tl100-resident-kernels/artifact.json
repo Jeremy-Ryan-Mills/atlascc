@@ -1,0 +1,83 @@
+{
+ "schema": "atlas.perf.artifact",
+ "name": "tl100-resident-kernels",
+ "kind": "kernel",
+ "description": "Resident real-kernel suite R1-R4 on MXU0 with operands preloaded in VMEM (no DMA in any window), run on agfi-0e5d7466c02e60734 (the TL100 design built again); per-launch PMU windows, DBG1 cycles and VMEM hashes; every line equals npu_model and Verilator",
+ "workload": "R1 connected MLP (66 programs, the U250 job 4059 tile); R2 TinyLlama q/k/v/o/gate/up/down projections, prefill and decode chunks; R3 SmolVLA SigLIP q_proj tile M64 K768 N768, activation-resident (R3a) and weight-shared (R3w); R4 decode attention, 8 heads, d=64, 256 keys",
+ "build": {
+  "commits": null,
+  "command": "resident-kernel suite build.sh (virtual-IR generators compiled through atlas-mlir 2e99219's resident adapter; not in atlascc); parse_uart.py resident-kernels.uartlog expected.json --golden golden.json",
+  "sources": [
+   "out/experiments/atlas/tl100/resident-kernels/run-f2-usw2-20261204T062731Z/resident_probe.elf",
+   "out/experiments/atlas/tl100/resident-kernels/run-f2-usw2-20261204T062731Z/resident-kernels.uartlog",
+   "out/experiments/atlas/tl100/resident-kernels/run-f2-usw2-20261204T062731Z/parse.txt",
+   "out/experiments/atlas/tl100/resident-kernels/run-f2-usw2-20261204T062731Z/golden.json",
+   "out/experiments/atlas/tl100/resident-kernels/run-f2-usw2-20261204T062731Z/golden-table.md",
+   "out/experiments/atlas/tl100/resident-kernels/run-f2-usw2-20261204T062731Z/expected.json",
+   "out/experiments/atlas/tl100/resident-kernels/run-f2-usw2-20261204T062731Z/HW_CFG_SUMMARY"
+  ],
+  "platform": "tl100"
+ },
+ "inputs": {
+  "elf": "resident_probe.elf"
+ },
+ "files": [
+  {
+   "path": "HW_CFG_SUMMARY",
+   "bytes": 256,
+   "sha256": "3e336dd02ce1f41892127d34063923a5056195d735879e2b5a8e149ab303b7be",
+   "locations": [
+    "out/experiments/atlas/tl100/resident-kernels/run-f2-usw2-20261204T062731Z/HW_CFG_SUMMARY"
+   ]
+  },
+  {
+   "path": "expected.json",
+   "bytes": 10519,
+   "sha256": "9e8e34b0cee7e4773e93f37d68f16779b4f608be842225aba1e93b40d26f8a42",
+   "locations": [
+    "out/experiments/atlas/tl100/resident-kernels/run-f2-usw2-20261204T062731Z/expected.json"
+   ]
+  },
+  {
+   "path": "golden-table.md",
+   "bytes": 8990,
+   "sha256": "58ad6eb9c5d298ca07695f2e163b1cf964a458ea4b9db0a8f9ffc32197bec0fc",
+   "locations": [
+    "out/experiments/atlas/tl100/resident-kernels/run-f2-usw2-20261204T062731Z/golden-table.md"
+   ]
+  },
+  {
+   "path": "golden.json",
+   "bytes": 2875,
+   "sha256": "a8331d63c263a96e5871acbc2c1934d83cae27001645fcb40ead6a8dfde3252e",
+   "locations": [
+    "out/experiments/atlas/tl100/resident-kernels/run-f2-usw2-20261204T062731Z/golden.json"
+   ]
+  },
+  {
+   "path": "parse.txt",
+   "bytes": 2505,
+   "sha256": "2fed4c9aa177042fe17105f6569d8c3f9d7b5d4f7d294fb7654193c54e5a3a37",
+   "locations": [
+    "out/experiments/atlas/tl100/resident-kernels/run-f2-usw2-20261204T062731Z/parse.txt"
+   ]
+  },
+  {
+   "path": "resident-kernels.uartlog",
+   "bytes": 4867,
+   "sha256": "ad248a00d2352110aab7b2d39d7e19fc4ddad8543b72fe5a73360683c3f64915",
+   "locations": [
+    "out/experiments/atlas/tl100/resident-kernels/run-f2-usw2-20261204T062731Z/resident-kernels.uartlog"
+   ]
+  },
+  {
+   "path": "resident_probe.elf",
+   "bytes": 288528,
+   "sha256": "78f6ad21ee4b98f12b6ee7f083b893c5e5426a4f99ce9fd21a60693202ed2527",
+   "locations": [
+    "out/experiments/atlas/tl100/resident-kernels/run-f2-usw2-20261204T062731Z/resident_probe.elf"
+   ]
+  }
+ ],
+ "runs": []
+}
