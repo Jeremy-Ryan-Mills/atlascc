@@ -8,7 +8,7 @@ fi
 export ATEN_CPU_CAPABILITY=default OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 export ATLAS_NATIVE_ACTIVATION_DMA=live-rows-and-results
 export ATLAS_NATIVE_ATTENTION_BATCHES=shared-kv
-export ATLAS_NATIVE_CONTINUATION_IO=forward-reset
+export ATLAS_NATIVE_CONTINUATION_IO=forward-chain
 export ATLAS_NATIVE_DMA_STAGING=banked-live-suffix
 export ATLAS_NATIVE_GROUPING=bounded
 export ATLAS_NATIVE_HOST_READS=adjacent
