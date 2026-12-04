@@ -11,11 +11,14 @@ export ATLAS_NATIVE_ATTENTION_BATCHES=shared-kv
 export ATLAS_NATIVE_CONTINUATION_IO=forward-chain
 export ATLAS_NATIVE_DMA_STAGING=banked-live-suffix
 export ATLAS_NATIVE_GROUPING=bounded
+export ATLAS_NATIVE_HOST_LAYOUTS=fold-extracts
 export ATLAS_NATIVE_HOST_READS=adjacent
 export ATLAS_NATIVE_HOST_WRITES=adjacent
 export ATLAS_NATIVE_INPUT_SLOTS=packed-live-rows
 export ATLAS_NATIVE_IMEM_RESIDENCY=compact
 export ATLAS_NATIVE_K_SEGMENTS=uniform-26
 export ATLAS_NATIVE_OUTPUT_GROUP_LIMIT=8
+export ATLAS_NATIVE_QUANTIZER_REUSE=proven
 export ATLAS_NATIVE_SCALAR_LITERALS=relative
+export ATLAS_NATIVE_WORKSPACE=lifetime
 exec "$@"

@@ -36,6 +36,22 @@ Use the preset for full TinyLlama measurements. The historical counted-region ru
 
 The traffic branches also contain work already in the atlascc compiler. The Atlas allocator incrementally adds interference edges (`dd65469`), and its mandatory scheduled pipeline reuses final stream verification (`d90fb0c`). Merlin normalization eliminates common values (`177c520dc`), collapses identity reshape pairs (`17b6f7c38`), and moves supported stored-weight transposes to parameter binding (`f9429636c`). These are existing implementations of those mechanisms. The compiler pipeline and normalization tests cover them independently of TinyLlama device timing.
 
+## Additional host and workspace ports
+
+Three donor mechanisms also apply to the code emitted by the authored deployment.
+
+- **Quantization reuse.** Merlin common-subexpression detection (`177c520dc`) shares 132 host calls across projections. The private input-layout fold from Atlas `19467b7` now uses Merlin's affine read proof for repeated heads. The historical permutation rule only accepted one-to-one reads. The new check proves all eight copies are identical before sharing results. The private attention consumer reads four distinct KV matrices instead of a dense 32-head expansion. Full-session scalar encodings fall from 27,517,952 to 12,964,864.
+- **Vocabulary projection.** Merlin donor `f9429636c` moved permutations into host contraction reads. The generated prefill and decode loops now index the original BF16 weight directly. This removes two 131,072,000-byte temporaries per session and preserves the reduction order.
+- **Workspace placement.** The checked first-fit proposal from Merlin `4a77fcdb3` now uses the synchronous driver's call and release order. The 1,850 nonempty slots fit in 3,042,304 bytes, exactly the live-data lower bound. With host-phase scratch included, the final workspace is 5,204,992 bytes versus 150,557,504 before these ports.
+
+The two full Penguin traces match the prior preset byte for byte, including all 11,176 launches in each case. The host-only Spike measurement covers a single KV pack. [Full-session and microbenchmark receipt](https://github.com/ucb-bar/atlas-mlir/blob/b1b51ee0f69828db98cdbbdbc2bcf7e88dd5c2b8/docs/measurements/tl100-efficiency-host-layout-reuse.json)
+
+## Remaining donor candidates
+
+- Across 396 TinyLlama accelerator regions, 198 have one M row and 198 have 32. A full M tile is 32 rows. The historical multi-M weight cache has no second row tile to reuse on this workload. All 308 single-matrix regions span multiple K segments, so keeping one immutable panel across adjacent output groups would require a new partial-accumulator schedule.
+- The graph has 308 tensor-wise and 176 head-wise reference quantizers. The donor token-batching and exponent-page programs require a device quantizer ABI absent from this graph. The device SiLU, softmax and exact-float programs likewise require replacing qualified host regions and qualifying new numerical implementations.
+- The remaining first-fit workspace slack for graph slots is zero at the existing call order. Reducing the 2,162,688-byte outlined-phase scratch would require a separate analysis inside host functions. The alternate target scheduler and displaced VMEM addressing already have image-level measurements in the Atlas design notes. Neither has an established incremental session cycle gain.
+
 ## Reproduce an older experiment
 
 `scripts/perf-sources` lists all twelve repository, branch and commit triples. To get the full historical code and its tests for a named experiment, create a fresh directory. The command checks out both repositories when both supplied branches have that name.
