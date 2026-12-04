@@ -9,7 +9,7 @@ You need Linux x86-64 with Bash, Git, a package manager (conda, mamba, or microm
 This branch pins the rebased TL100 compiler and its matching Merlin revision. See [the performance branch guide](docs/performance-branches.md) for the opt-in deployment settings and historical experiments.
 
 ```bash
-git clone --branch perf/tl100-aws-handoff https://github.com/ucb-bar/atlascc.git
+git clone --branch perf/tl100-aws-handoff https://github.com/Jeremy-Ryan-Mills/atlascc.git
 cd atlascc
 ./setup.sh          # build the compiler, its dependencies, and Spike
 source ./activate   # put atlascc on your PATH

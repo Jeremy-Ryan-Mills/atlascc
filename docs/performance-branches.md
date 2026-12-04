@@ -3,7 +3,7 @@
 This atlascc checkout builds the compiler through the usual entry point. It starts at main commit `ac46752`, which includes atlascc PR #4. It pins matching Atlas and Merlin compiler revisions. The other submodule pins and the default deployment policy come from that baseline.
 
 ```sh
-git clone --branch perf/tl100-aws-handoff https://github.com/ucb-bar/atlascc.git
+git clone --branch perf/tl100-aws-handoff https://github.com/Jeremy-Ryan-Mills/atlascc.git
 cd atlascc
 ./setup.sh
 source ./activate
