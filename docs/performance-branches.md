@@ -10,7 +10,7 @@ source ./activate
 scripts/tl100-optimized atlascc deploy /absolute/path/to/export -o /absolute/path/to/fresh-kit
 ```
 
-Full TinyLlama needs its authenticated prefill, decode, checkpoint reference and staged platform input. For a precompiled FireSim payload with guest cycle timing, add `--cycles-only` to that command. It uses the staged TL100 memory map, clock and the standard exactness gate. Per-unit PMU collection requires the hardware image's three generated headers. The opt-in wrapper enables eight-output grouping, compact instruction residency, shared-KV attention, packed live rows, banked staging and forwarding of the first BF16 partial sum. It scopes the settings to its child process.
+Full TinyLlama needs its authenticated prefill, decode, checkpoint reference and staged platform input. For a precompiled FireSim payload with guest cycle timing, add `--cycles-only` to that command. It uses the staged TL100 memory map, clock and the standard exactness gate. Per-unit PMU collection requires the hardware image's three generated headers. The opt-in wrapper enables eight-output grouping, compact instruction residency, shared-KV attention, packed live rows, banked staging and forwarding of the first BF16 partial sum. It sets the qualified CPU profile (`ATEN_CPU_CAPABILITY=default`, one OpenMP thread and one MKL thread) for its child process.
 
 ## Measured deployment preset
 
