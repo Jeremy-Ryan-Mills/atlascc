@@ -1,0 +1,40 @@
+# Using the TL100 performance integration
+
+This atlascc checkout builds the compiler through the usual entry point. It starts at main commit `ac46752`, which includes atlascc PR #4. It pins matching Atlas and Merlin compiler revisions. The other submodule pins and the default deployment policy come from that baseline.
+
+```sh
+git clone --branch perf/tl100-aws-handoff https://github.com/ucb-bar/atlascc.git
+cd atlascc
+./setup.sh
+source ./activate
+scripts/tl100-optimized atlascc deploy /absolute/path/to/export -o /absolute/path/to/fresh-kit
+```
+
+Full TinyLlama needs its authenticated prefill, decode, checkpoint reference and staged platform input. The F2 PMU package additionally requires the hardware image's generated headers. The opt-in wrapper enables eight-output grouping, compact instruction residency, shared-KV attention, packed live rows, banked staging and forwarding of the first BF16 partial sum. It scopes the settings to its child process.
+
+## Which code runs
+
+* **Atlas TL100 efficiency** supplies the 66 commits rebased onto the compiler revision in PR #4. The deployment path retains the boolean tensor, host FMA and attention exponent fixes from main.
+* **Atlas attention/MLP bottlenecks** is an ancestor of the Atlas base. Its stream scheduling and PACK work is already integrated.
+* **Atlas quantized efficiency** supplies scheduling and transport mechanisms in the rebased backend. Previous single-image comparisons and individual migration decisions are recorded in `sources/atlas-mlir/docs/tl100-efficiency-design.md`. Its experimental quantizer routes have a separate capture stack.
+* **Atlas TinyLlama-next, model-dispatch and model-traffic** form a single historical line. The active deployment uses grouped outputs, launch-local reuse and explicit intermediate forwarding. The older counted-loop and private producer/consumer ABI remains available in the pinned source worktrees.
+* **Atlas and Merlin compilation followups** contributed invariant operand reuse planning. Compiled shared-weight attention images use Merlin's retained-byte accounting after Atlas checks the actual image's loads. Source normalization already eliminates common pure operations and identity reshape chains.
+* **Merlin dispatch and traffic** form a single historical line. The aligned slice planner can be selected in the Atlas grouped K scheduler with `ATLAS_NATIVE_K_SEGMENTS=balanced`. It only selects equal-width slices if every continuation fits and the launch count is preserved. The measured wrapper selects `uniform-26`.
+* **Merlin quantized efficiency** contributed a dense-order proof. Normalization now removes a same-typed transpose that only moves singleton axes. A real permutation of non-singleton coordinates stays in the IR.
+* **Merlin MLSys full-model optimization** supplied the shared-RHS row-stacking method and its per-head coordinate check. Atlas proves a repeated quantized RHS before combining heads. Its source study, ELF runtime and published measurements target Gemmini.
+
+## Reproduce an older experiment
+
+`scripts/perf-sources` lists all twelve repository, branch and commit triples. To get the full historical code and its tests for a named experiment, create a fresh directory. The command checks out both repositories when both supplied branches have that name.
+
+```sh
+scripts/perf-sources perf/model-traffic-reduction --checkout /tmp/atlas-traffic-study
+scripts/perf-sources perf/quantized-model-efficiency --checkout /tmp/atlas-quantized-study
+scripts/perf-sources mlsys27/full-model-optimization --checkout /tmp/merlin-model-study
+```
+
+Use the historical checkout's own dependency revisions and environment. The paired directory records the two requested tips. For example, the quantized Atlas donor's pyproject itself selects a November Merlin snapshot, so reproducing its original measurement requires that pinned dependency. The traffic and dispatch branches use their native-compile application drivers. The MLSys branch has its own Gemmini model-study instructions. None of these commands switch the submodules used by atlascc.
+
+## Evidence
+
+The pinned Penguin Rust model reports device cycles and DMA during Atlas launches. Host C runs on the local CPU in this development replay. Guest wall time, CPU cycles and hardware functional-unit counters require a separate measurement on the selected target. See `sources/atlas-mlir/docs/tl100-efficiency-handoff-nicolas.md` for the measured policies and scope.

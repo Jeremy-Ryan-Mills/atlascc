@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Apply the paired TinyLlama deployment policy to one process.
+set -eu
+if (( $# == 0 )); then
+  echo "usage: scripts/tl100-optimized COMMAND [ARG ...]" >&2
+  exit 2
+fi
+export ATLAS_NATIVE_ACTIVATION_DMA=live-rows-and-results
+export ATLAS_NATIVE_ATTENTION_BATCHES=shared-kv
+export ATLAS_NATIVE_CONTINUATION_IO=forward-reset
+export ATLAS_NATIVE_DMA_STAGING=banked-live-suffix
+export ATLAS_NATIVE_GROUPING=bounded
+export ATLAS_NATIVE_HOST_READS=adjacent
+export ATLAS_NATIVE_HOST_WRITES=adjacent
+export ATLAS_NATIVE_INPUT_SLOTS=packed-live-rows
+export ATLAS_NATIVE_IMEM_RESIDENCY=compact
+export ATLAS_NATIVE_K_SEGMENTS=uniform-26
+export ATLAS_NATIVE_OUTPUT_GROUP_LIMIT=8
+export ATLAS_NATIVE_SCALAR_LITERALS=relative
+exec "$@"

@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Inspect or check out the frozen source inputs to the performance integration."""
+import argparse
+import json
+import subprocess
+from pathlib import Path
+
+
+def git(repo, *args, **kwargs):
+    return subprocess.run(["git", "-C", repo, *args], **kwargs)
+
+
+def main():
+    root = Path(__file__).resolve().parents[1]
+    pins = json.loads((root / "locks/performance-sources.json").read_text())
+    names = sorted({ref for refs in pins.values() for ref in refs})
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("branch", nargs="?", choices=names)
+    parser.add_argument("--checkout", type=Path, metavar="NEW_DIRECTORY",
+                        help="create detached source worktrees for the selected branch")
+    args = parser.parse_args()
+    if args.checkout and not args.branch:
+        parser.error("--checkout requires a branch")
+    matches = [(name, ref, revision) for name, refs in pins.items()
+               for ref, revision in refs.items() if args.branch is None or ref == args.branch]
+    for name, ref, revision in matches:
+        print(f"{name} {ref} {revision}", flush=True)
+    if args.checkout is None:
+        return
+    dest = args.checkout.resolve()
+    if dest.exists():
+        parser.error(f"choose a fresh directory: {dest}")
+    for name, _, revision in matches:
+        repo = root / "sources" / name
+        if not (repo / ".git").exists():
+            parser.error(f"initialize sources/{name} with scripts/submodules.sh first")
+        if git(repo, "cat-file", "-e", revision + "^{commit}", stderr=subprocess.DEVNULL).returncode:
+            git(repo, "fetch", "--no-tags", "--depth=1", "origin", revision, check=True)
+    dest.mkdir(parents=True)
+    for name, _, revision in matches:
+        git(root / "sources" / name, "worktree", "add", "--detach", dest / name, revision, check=True)
+
+
+if __name__ == "__main__":
+    main()

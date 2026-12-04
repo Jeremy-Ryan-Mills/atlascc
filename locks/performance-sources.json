@@ -1,0 +1,18 @@
+{
+  "atlas-mlir": {
+    "perf/tl100-efficiency": "1715af7f0bc1c2fd01b1a9258b8f120c67d1e8a7",
+    "perf/quantized-model-efficiency": "7e8dbf34b09bb888fe103d94228d8383ffa3dcb0",
+    "perf/model-traffic-reduction": "5a79b0f270fcf510408eb18ff55e027f0b15381a",
+    "perf/model-dispatch-reduction": "ac077e34b33134125df91e328ecd024b7aa67397",
+    "perf/tinyllama-next-optimizations": "978a3a7537925d21049c9f7153480892859ce8c9",
+    "perf/model-compilation-followups": "528b15a770ce7828d34a287e02971f533cf5c966",
+    "perf/attention-mlp-bottlenecks": "95b41dee140738923762ef9ef059a2e50e502264"
+  },
+  "merlin": {
+    "mlsys27/full-model-optimization": "e7df771e8d21a51d4a21a6eeaa50c1baa17a0006",
+    "perf/quantized-model-efficiency": "5e33268d134946665f7be032e12071324884da61",
+    "perf/model-traffic-reduction": "a215c3d945aee5307d586d5fb18c02e69d900dd8",
+    "perf/model-dispatch-reduction": "55bbb37f30592af27126916f420864c4f198717d",
+    "perf/model-compilation-followups": "2bb1e31ebe6bf80dcbc51120984245bdda4b1614"
+  }
+}
