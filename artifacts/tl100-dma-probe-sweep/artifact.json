@@ -1,0 +1,56 @@
+{
+ "schema": "atlas.perf.artifact",
+ "name": "tl100-dma-probe-sweep",
+ "kind": "probe",
+ "description": "TL100 DMA probe, all 72 cases (D1 round trips, D3 strides, D2 size x outstanding sweep, npu_model's Mess points), run on agfi-0e5d7466c02e60734, the same design built again; DP records, summary.json from split_uart.py",
+ "workload": "D1: 256 isolated 32 B reads/writes; D3: one-beat commands at 32 B, 64 B, 4 KiB strides; D2: 32 B-4 KiB commands x 1-8 outstanding, read, write and mixed; Mess: rd {100,50,0} x bg {2,7} x {256 B, 4 KiB}",
+ "build": {
+  "commits": null,
+  "command": "examples/perf/dma-probe/build.sh OUT; split_uart.py dma-probe-full.uartlog --programs OUT/gen/programs.json --json summary.json",
+  "sources": [
+   "out/experiments/atlas/tl100/dma-probe/run-f2-usw2-20261204T022129Z-full/dma_probe.elf",
+   "out/experiments/atlas/tl100/dma-probe/run-f2-usw2-20261204T022129Z-full/dma-probe-full.uartlog",
+   "out/experiments/atlas/tl100/dma-probe/run-f2-usw2-20261204T022129Z-full/HW_CFG_SUMMARY",
+   "out/experiments/atlas/tl100/dma-probe/run-f2-usw2-20261204T022129Z-full/summary.json"
+  ],
+  "platform": "tl100"
+ },
+ "inputs": {
+  "elf": "dma_probe.elf"
+ },
+ "files": [
+  {
+   "path": "HW_CFG_SUMMARY",
+   "bytes": 256,
+   "sha256": "3e336dd02ce1f41892127d34063923a5056195d735879e2b5a8e149ab303b7be",
+   "locations": [
+    "out/experiments/atlas/tl100/dma-probe/run-f2-usw2-20261204T022129Z-full/HW_CFG_SUMMARY"
+   ]
+  },
+  {
+   "path": "dma-probe-full.uartlog",
+   "bytes": 12493,
+   "sha256": "979c4096d3ac13704f6a0d7c5a6d357d36cae5c3bf5cc265f8a02d67c35dd879",
+   "locations": [
+    "out/experiments/atlas/tl100/dma-probe/run-f2-usw2-20261204T022129Z-full/dma-probe-full.uartlog"
+   ]
+  },
+  {
+   "path": "dma_probe.elf",
+   "bytes": 56528,
+   "sha256": "5ed8652a19b2c72d2866cdea35fb5c6e80b25de7235df291a237be47e8467861",
+   "locations": [
+    "out/experiments/atlas/tl100/dma-probe/run-f2-usw2-20261204T022129Z-full/dma_probe.elf"
+   ]
+  },
+  {
+   "path": "summary.json",
+   "bytes": 124700,
+   "sha256": "c93403bcb11701dc43a0dc69a1ae42bc636020abd5455ca14eae1b9ecd0dd685",
+   "locations": [
+    "out/experiments/atlas/tl100/dma-probe/run-f2-usw2-20261204T022129Z-full/summary.json"
+   ]
+  }
+ ],
+ "runs": []
+}

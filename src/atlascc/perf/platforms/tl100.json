@@ -734,6 +734,108 @@
       }
     },
     {
+      "id": "dma_sweep",
+      "quantity": "dma.sweep_bytes_per_cycle",
+      "value": null,
+      "unit": "B/cycle",
+      "status": "measured",
+      "role": "reference",
+      "description": "DMA rate against command size (B) and commands outstanding, read, write and mixed (DMA probe D2)",
+      "read": {
+        "32": {
+          "1": 0.076185,
+          "2": 0.112846,
+          "4": 0.112922,
+          "8": 0.112808
+        },
+        "256": {
+          "1": 0.100885,
+          "2": 0.11293,
+          "4": 0.112543,
+          "8": 0.111903
+        },
+        "1024": {
+          "1": 0.109659,
+          "2": 0.112691,
+          "4": 0.112553,
+          "8": 0.112073
+        },
+        "4096": {
+          "1": 0.112103,
+          "2": 0.112784,
+          "4": 0.11265,
+          "8": 0.113055
+        }
+      },
+      "write": {
+        "32": {
+          "1": 0.093002,
+          "2": 0.130305,
+          "4": 0.129901,
+          "7": 0.129354
+        },
+        "256": {
+          "1": 0.118662,
+          "2": 0.129472,
+          "4": 0.128471,
+          "7": 0.127038
+        },
+        "1024": {
+          "1": 0.126983,
+          "2": 0.129384,
+          "4": 0.12874,
+          "7": 0.127734
+        },
+        "4096": {
+          "1": 0.128995,
+          "2": 0.129736,
+          "4": 0.129808,
+          "7": 0.130328
+        }
+      },
+      "mixed": {
+        "32": {
+          "1": 0.061228,
+          "2": 0.113476,
+          "4": 0.179314,
+          "7": 0.176977
+        },
+        "256": {
+          "1": 0.102852,
+          "2": 0.113441,
+          "4": 0.112973,
+          "7": 0.1107
+        },
+        "1024": {
+          "1": 0.115747,
+          "2": 0.118813,
+          "4": 0.118514,
+          "7": 0.11705
+        },
+        "4096": {
+          "1": 0.119292,
+          "2": 0.120458,
+          "4": 0.11999,
+          "7": 0.120654
+        }
+      },
+      "formula": "PMU (dma.read.bytes_completed + dma.write.bytes_completed) / rdcycle window, per command size in B, at 1, 2, 4, 8 outstanding (writes and mixed 1, 2, 4, 7)",
+      "conditions": "DMA probe, all 72 cases in one run on agfi-0e5d7466c02e60734 (the same TL100 design, built again), 2026-12-04, every PMU and data check passed. From 1 KiB up the rate is flat across outstanding counts (largest spread 3 %): more outstanding DMA does not raise the roof. 44 of 48 points are closer to the coherence-hub model than to the link-only model, none closer to the link; no point exceeds dram.link_read_bytes_per_cycle; saturated and limit-blocked cycles 0. The same run repeats D3 (stride 64 B / 32 B: read 1.83, write 1.60) and D1 (round trip 421.4 read, 344.4 write), and its 256 KiB stand-ins match dma_probe within 0.3 % (read 0.1131, write 0.1304, mixed 0.1207)",
+      "receipt": {
+        "run": "@tl100-dma-probe-sweep (dma-probe-full.uartlog)",
+        "inputs": [
+          {
+            "path": "dma-probe-full.uartlog",
+            "sha256": "979c4096d3ac13704f6a0d7c5a6d357d36cae5c3bf5cc265f8a02d67c35dd879"
+          },
+          {
+            "path": "dma_probe.elf",
+            "sha256": "5ed8652a19b2c72d2866cdea35fb5c6e80b25de7235df291a237be47e8467861"
+          }
+        ]
+      }
+    },
+    {
       "id": "k64_dma",
       "quantity": "dram.observed_bytes_per_cycle",
       "value": 0.08672,

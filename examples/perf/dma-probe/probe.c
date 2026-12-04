@@ -1,24 +1,36 @@
 // SPDX-License-Identifier: Apache-2.0
-// TL100 DMA bandwidth probe: Penguin26 CHIP guest that streams Atlas DMA transfers and reads the tile PMU.
+// TL100 DMA path probe: Penguin26 CHIP guest that runs Atlas DMA streams and reads the tile PMU per stream.
 //
-// Three cases run back to back (read, write, mixed; see gen_program.py). For each case the guest loads that
-// case's Atlas stream with atlas-mlir's raw launch (runtime/atlas_host.c), clears and enables the tile PMU,
-// brackets the launch with rdcycle, then disables and snapshots the PMU. It prints, in the formats that
-// atlascc perf parses (src/atlascc/perf/pmu.py):
+// The cases (probe_spec.py: d1 round trips, d3 stride test, d2 size x slots sweep, the three corners, npu_model's
+// Mess points) run back to back. For each case the guest loads its Atlas stream with atlas-mlir's raw launch
+// (runtime/atlas_host.c), clears and enables the tile PMU, brackets the launch with rdcycle, then disables and
+// snapshots the PMU and prints ONE line. UART time dominates the run (about 43,400 guest cycles per character),
+// so the line holds only the counters the analysis needs (split_uart.py):
 //
-//   TL100 TRACE REGION <1|2|3> CYCLE <c>   case start (1 read, 2 write, 3 mixed)
-//   TL100 TRACE REGION 0 CYCLE <c>         case end (region 0 = host time between cases)
-//   ATLAS STATUS <rc> CYCLES <n>           the case window, rdcycle delta
-//   ATLAS PMU <name> <value>               counters of that window
+//   DMA PROBE START build=<id> cases=<n> pmu=<0|1>
+//   DP <i> <name> W=<window> rb= wb= ti= rc= wc= ac= oc= rw= bp= sat= lim= rl= wl= [h= lat= rt= sd= min= p50= max=]
+//      [pr= ph=] ok|FAIL ...
+//   DMA PROBE COMPLETE PASS|FAIL failed=<n> stopped=<0|1> cycle=<c>
+//   ATLAS COMPLETE                                      (only when every case passed)
 //
-// between `DMA PROBE BEGIN <region> <case>` and `DMA PROBE END <region> <case>` lines (split_uart.py cuts
-// the log there). UART time is the probe's largest cost (11 bits per character at 115200 baud, about
-// 48k guest cycles per character), so by default a case prints every dma.* and core.* counter, plus any
-// other counter that is nonzero, and states how many zero counters it left out. -DDMA_PROBE_PMU_ALL=1
-// prints all 228 counters per case (about 0.47 G cycles of UART time per case).
+//   W   rdcycle window of the launch          rb/wb  dma.read/write.bytes_completed
+//   ti  dma.read + write.transactions_issued  rc/wc  dma.read/write.transactions_completed (= latency counts)
+//   ac  dma.active_cycles                     oc     dma.outstanding_cycles
+//   rw  dma.response_wait_beat_cycles
+//   bp  dma.request_backpressure_cycles       sat/lim dma.saturated_cycles / dma.limit_blocked_cycles
+//   rl/wl dma.read/write.latency_cycles_sum   h      d1 only: latency buckets 0_15,16_31,...,512_1023,1024_plus
+//   pr/ph Mess only: probe and traffic-phase cycles the Atlas stream measured with its cycle CSR
+//   lat   d1 only: the unloaded round trip as the PMU counts it, mean A-fire to D-fire cycles (rl/rc or wl/wc)
+//   rt sd min p50 max  d1 only: the stream's own timing of each isolated transfer (cycle CSR before the command
+//         and after its DMA.WAIT), mean, standard deviation, minimum, median, maximum, in cycles
 //
-// The guest checks each case itself: the PMU byte, command and transaction counts against the bytes the
-// stream requests, and spot checks of the data the DMA moved. It returns 0 only if every check passes.
+// The guest checks each case itself: the PMU byte, command, transaction and beat counts against what the stream
+// requests, and the data of the first and last block on every channel position (marks written before the launch).
+// A failing case adds `FAIL st=<atlas_host result> pmu=<n> data=<n>` and one `DP PMU|DATA ...` line per mismatch.
+// No case starts after rdcycle DMA_PROBE_STOP_CYCLE and none is waited for past DMA_PROBE_DEADLINE_CYCLE, so the
+// run reports before FireSim's +max-cycles=2000000000. A timed-out case still prints its (valid) PMU window.
+// tohost exit code: 0, or the failed-case count (at most 99) plus 100 if the run stopped early or Atlas did not
+// finish; 200 if the tile PMU is not the TL100 one, 201 if atlas_host_init fails.
 
 #include <stddef.h>
 #include <stdint.h>
@@ -27,17 +39,17 @@
 
 #include "atlas_host.h"
 #include "dma_probe_programs.h"
+#if defined(__has_include)
+#if __has_include("dma_probe_build.h")
+#include "dma_probe_build.h"
+#endif
+#endif
+#ifndef DMA_PROBE_BUILD_ID
+#define DMA_PROBE_BUILD_ID "unknown"
+#endif
 
 #ifndef DMA_PROBE_PMU
 #define DMA_PROBE_PMU 1               /* 0: no tile PMU on this SoC (EE290SimConfig RTL) */
-#endif
-#ifndef DMA_PROBE_PMU_ALL
-#define DMA_PROBE_PMU_ALL 0
-#endif
-#ifndef DMA_PROBE_TIMEOUT_CYCLES
-/* Per case. A 16 MiB case slower than 0.037 B/cycle stops here, prints its PMU window (still a valid
-   measurement) and ends the run, so three cases plus UART stay below FireSim's 2^31-cycle cap. */
-#define DMA_PROBE_TIMEOUT_CYCLES UINT64_C(450000000)
 #endif
 #ifndef DMA_PROBE_POLL_SPACING
 #define DMA_PROBE_POLL_SPACING 256u   /* guest cycles between completion polls */
@@ -45,10 +57,28 @@
 
 #if DMA_PROBE_PMU
 #include "tile_pmu_platform.h"
-#define PMU_NAME(symbol, id, name, unit) [id] = name,
-static const char *const pmu_names[TILE_PMU_COUNTER_COUNT] = {TILE_PMU_EVENTS(PMU_NAME)};
-#undef PMU_NAME
-static uint64_t pmu[TILE_PMU_COUNTER_COUNT];
+/* The counters a case line needs, plus those of the self-check. */
+enum { RB, WB, RI, WI, RC, WC, AC, OC, RW, BP, SAT, LIM, RL, WL, CMD, BI, BC, RH0, WH0 = RH0 + 8, NPMU = WH0 + 8 };
+static const unsigned short pmu_ids[NPMU] = {
+    TILE_PMU_EVENT_DMA_READ_BYTES_COMPLETED, TILE_PMU_EVENT_DMA_WRITE_BYTES_COMPLETED,
+    TILE_PMU_EVENT_DMA_READ_TRANSACTIONS_ISSUED, TILE_PMU_EVENT_DMA_WRITE_TRANSACTIONS_ISSUED,
+    TILE_PMU_EVENT_DMA_READ_TRANSACTIONS_COMPLETED, TILE_PMU_EVENT_DMA_WRITE_TRANSACTIONS_COMPLETED,
+    TILE_PMU_EVENT_DMA_ACTIVE_CYCLES, TILE_PMU_EVENT_DMA_OUTSTANDING_CYCLES, TILE_PMU_EVENT_DMA_RESPONSE_WAIT_BEAT_CYCLES,
+    TILE_PMU_EVENT_DMA_REQUEST_BACKPRESSURE_CYCLES, TILE_PMU_EVENT_DMA_SATURATED_CYCLES,
+    TILE_PMU_EVENT_DMA_LIMIT_BLOCKED_CYCLES, TILE_PMU_EVENT_DMA_READ_LATENCY_CYCLES_SUM,
+    TILE_PMU_EVENT_DMA_WRITE_LATENCY_CYCLES_SUM, TILE_PMU_EVENT_DMA_COMMANDS, TILE_PMU_EVENT_DMA_BEATS_ISSUED,
+    TILE_PMU_EVENT_DMA_BEATS_COMPLETED,
+    TILE_PMU_EVENT_DMA_READ_LATENCY_0_15, TILE_PMU_EVENT_DMA_READ_LATENCY_16_31, TILE_PMU_EVENT_DMA_READ_LATENCY_32_63,
+    TILE_PMU_EVENT_DMA_READ_LATENCY_64_127, TILE_PMU_EVENT_DMA_READ_LATENCY_128_255,
+    TILE_PMU_EVENT_DMA_READ_LATENCY_256_511, TILE_PMU_EVENT_DMA_READ_LATENCY_512_1023,
+    TILE_PMU_EVENT_DMA_READ_LATENCY_1024_PLUS,
+    TILE_PMU_EVENT_DMA_WRITE_LATENCY_0_15, TILE_PMU_EVENT_DMA_WRITE_LATENCY_16_31,
+    TILE_PMU_EVENT_DMA_WRITE_LATENCY_32_63, TILE_PMU_EVENT_DMA_WRITE_LATENCY_64_127,
+    TILE_PMU_EVENT_DMA_WRITE_LATENCY_128_255, TILE_PMU_EVENT_DMA_WRITE_LATENCY_256_511,
+    TILE_PMU_EVENT_DMA_WRITE_LATENCY_512_1023, TILE_PMU_EVENT_DMA_WRITE_LATENCY_1024_PLUS};
+static const char *const pmu_keys[NPMU] = {"rb", "wb", "ri", "wi", "rc", "wc", "ac", "oc", "rw", "bp", "sat", "lim",
+                                           "rl", "wl", "cmd", "bi", "bc"};
+static uint64_t pmu[NPMU];
 #endif
 
 extern ssize_t _write(int, const void *, size_t);
@@ -67,16 +97,25 @@ static void hex64(uint64_t n) {
   emit(s);
 }
 static void field(const char *key, uint64_t value) { emit(" "); emit(key); emit("="); number(value); }
-/* bytes / cycles in B/cycle with six decimals, integer arithmetic only */
-static void rate(const char *key, uint64_t bytes, uint64_t cycles) {
-  uint64_t micro = cycles ? bytes * UINT64_C(1000000) / cycles : 0;
-  char frac[7];
-  for (int i = 5; i >= 0; i--) { frac[i] = (char)('0' + micro % 10); micro /= 10; }
-  frac[6] = 0;
-  emit(" "); emit(key); emit("="); number(micro); emit("."); emit(frac);
+/* tenths as d.d */
+static void tenths(const char *key, uint64_t value10) {
+  char frac[2] = {(char)('0' + value10 % 10), 0};
+  emit(" "); emit(key); emit("="); number(value10 / 10); emit("."); emit(frac);
 }
-static uint64_t cycles(void *unused) {
-  (void)unused;
+static uint64_t isqrt(uint64_t v) {
+  uint64_t r = 0, bit = UINT64_C(1) << 62;
+  while (bit > v) bit >>= 2;
+  while (bit) {
+    if (v >= r + bit) { v -= r + bit; r = (r >> 1) + bit; } else r >>= 1;
+    bit >>= 2;
+  }
+  return r;
+}
+
+/* d1: the stream's per-transfer round trips and their statistics */
+static uint32_t rt_values[DMA_PROBE_RT_MAX];
+static struct { uint64_t mean10, sd10; uint32_t min, p50, max; } rt_stats;
+static uint64_t cycles(void) {
   uint64_t n;
   __asm__ volatile("rdcycle %0" : "=r"(n));
   return n;
@@ -96,127 +135,147 @@ static void vmem_write64(uint32_t byte, uint64_t v) { vmem_write32(byte, (uint32
 static uint64_t dram_read64(uint64_t a) { return *(volatile const uint64_t *)(uintptr_t)a; }
 static void dram_write64(uint64_t a, uint64_t v) { *(volatile uint64_t *)(uintptr_t)a = v; }
 
-/* Signatures: distinct per case, transfer or channel, and end of the 4 KiB block. */
-static uint64_t dram_sig(unsigned region, unsigned t, unsigned end) {
-  return UINT64_C(0xd3a0000000000000) | (uint64_t)region << 48 | (uint64_t)end << 44 | t;
+/* Marks (probe_spec.py dram_sig/vmem_sig): distinct per case, position and end of the block. */
+static uint64_t dram_sig(unsigned i, unsigned p, unsigned end) {
+  return UINT64_C(0xd3a0000000000000) | (uint64_t)i << 40 | (uint64_t)end << 36 | (uint64_t)p << 8 | 0x5a;
 }
-static uint64_t vmem_sig(unsigned region, unsigned ch, unsigned end) {
-  return UINT64_C(0x5eed000000000000) | (uint64_t)region << 48 | (uint64_t)end << 44 | (uint64_t)ch << 32 | 0x9abcdefu;
+static uint64_t vmem_sig(unsigned i, unsigned p, unsigned end) {
+  return UINT64_C(0x5eed000000000000) | (uint64_t)i << 40 | (uint64_t)end << 36 | (uint64_t)p << 8 | 0xa5;
 }
+static uint64_t last_block(const dma_probe_position *p) { return p->dram + (uint64_t)(p->count - 1) * p->step; }
 
-/* Channel lists in issue order: transfer t of a direction runs on channels[t % n]. */
-static unsigned channels_of(const dma_probe_case *c, int load, unsigned *out) {
-  unsigned n = 0;
-  for (unsigned ch = 0; ch < DMA_PROBE_CHANNELS; ch++)
-    if (((c->load_mask >> ch) & 1u) == (unsigned)load) out[n++] = ch;
-  return n;
-}
-
-static void prepare(const dma_probe_case *c) {
-  unsigned ch[DMA_PROBE_CHANNELS], n;
-  const unsigned T = DMA_PROBE_TRANSFER_BYTES;
-  /* Loads: mark the last block each load channel reads; that block is what its buffer holds at the end. */
-  n = channels_of(c, 1, ch);
-  for (unsigned k = 0; c->load_transfers && k < n; k++) {
-    unsigned t = c->load_transfers - n + k;
-    uint64_t a = c->read_base + (uint64_t)t * T;
-    dram_write64(a, dram_sig(c->region, t, 0));
-    dram_write64(a + T - 8, dram_sig(c->region, t, 1));
-    vmem_write64(c->vmem_byte[ch[k]], 0);
-    vmem_write64(c->vmem_byte[ch[k]] + T - 8, 0);
+static void prepare(const dma_probe_case *c, unsigned i) {
+  for (unsigned k = 0; k < c->position_count; k++) {
+    const dma_probe_position *p = &c->positions[k];
+    if (p->is_load) {            /* the last block a load position reads is what its buffer holds at the end */
+      uint64_t a = last_block(p);
+      dram_write64(a, dram_sig(i, k, 0));
+      dram_write64(a + p->size - 8, dram_sig(i, k, 1));
+      vmem_write64(p->vmem, 0);
+      vmem_write64(p->vmem + p->size - 8, 0);
+    } else {                     /* every block a store position writes carries its buffer's marks */
+      vmem_write64(p->vmem, vmem_sig(i, k, 0));
+      vmem_write64(p->vmem + p->size - 8, vmem_sig(i, k, 1));
+      uint64_t ends[2] = {p->dram, last_block(p)};
+      for (unsigned e = 0; e < 2; e++) {
+        dram_write64(ends[e], 0);
+        dram_write64(ends[e] + p->size - 8, 0);
+      }
+    }
   }
-  /* Stores: mark each store channel's source buffer; every block it writes carries the marks. */
-  n = channels_of(c, 0, ch);
-  for (unsigned k = 0; c->store_transfers && k < n; k++) {
-    vmem_write64(c->vmem_byte[ch[k]], vmem_sig(c->region, ch[k], 0));
-    vmem_write64(c->vmem_byte[ch[k]] + T - 8, vmem_sig(c->region, ch[k], 1));
+  if (c->kind == 1) {
+    vmem_write32(DMA_PROBE_RESULT_VMEM, DMA_PROBE_RESULT_SENTINEL);
+    vmem_write32(DMA_PROBE_RESULT_VMEM + 4, DMA_PROBE_RESULT_SENTINEL);
   }
+  for (unsigned k = 0; c->kind == 2 && k < c->samples; k++) vmem_write32(DMA_PROBE_RT_VMEM + 4 * k, DMA_PROBE_RESULT_SENTINEL);
   fence();
 }
 
-static unsigned check_word(const char *what, unsigned t, uint64_t got, uint64_t want) {
+/* Reads the d1 round trips; returns how many are missing (still the sentinel or zero). */
+static unsigned round_trips(const dma_probe_case *c) {
+  unsigned n = c->samples, missing = 0;
+  uint64_t sum = 0, sumsq = 0;
+  for (unsigned k = 0; k < n; k++) {
+    uint32_t v = vmem_read32(DMA_PROBE_RT_VMEM + 4 * k);
+    missing += v == DMA_PROBE_RESULT_SENTINEL || v == 0;
+    rt_values[k] = v;
+    sum += v;
+    sumsq += (uint64_t)v * v;
+  }
+  for (unsigned k = 1; k < n; k++) {           /* insertion sort for the median */
+    uint32_t v = rt_values[k];
+    unsigned j = k;
+    while (j && rt_values[j - 1] > v) { rt_values[j] = rt_values[j - 1]; j--; }
+    rt_values[j] = v;
+  }
+  rt_stats.mean10 = sum * 10 / n;
+  rt_stats.sd10 = isqrt((sumsq - sum * sum / n) / n * 100);
+  rt_stats.min = rt_values[0];
+  rt_stats.p50 = rt_values[n / 2];
+  rt_stats.max = rt_values[n - 1];
+  return missing;
+}
+
+static unsigned check_word(unsigned i, const char *what, unsigned k, uint64_t got, uint64_t want) {
   if (got == want) return 0;
-  emit("DMA PROBE MISMATCH "); emit(what); field("transfer", t);
+  emit("DP DATA "); number(i); emit(" "); emit(what); field("pos", k);
   emit(" got="); hex64(got); emit(" want="); hex64(want); emit("\n");
   return 1;
 }
 
-static unsigned verify_data(const dma_probe_case *c) {
-  unsigned ch[DMA_PROBE_CHANNELS], n, bad = 0;
-  const unsigned T = DMA_PROBE_TRANSFER_BYTES;
+static unsigned verify_data(const dma_probe_case *c, unsigned i, uint32_t *probe, uint32_t *phase) {
+  unsigned bad = 0;
   fence();
-  n = channels_of(c, 1, ch);
-  for (unsigned k = 0; c->load_transfers && k < n; k++) {
-    unsigned t = c->load_transfers - n + k;
-    bad += check_word("load-head", t, vmem_read64(c->vmem_byte[ch[k]]), dram_sig(c->region, t, 0));
-    bad += check_word("load-tail", t, vmem_read64(c->vmem_byte[ch[k]] + T - 8), dram_sig(c->region, t, 1));
-  }
-  n = channels_of(c, 0, ch);
-  for (unsigned k = 0; c->store_transfers && k < n; k++) {
-    unsigned first = k, last = c->store_transfers - n + k;
-    unsigned ts[2] = {first, last};
-    for (unsigned i = 0; i < 2; i++) {
-      uint64_t a = c->write_base + (uint64_t)ts[i] * T;
-      bad += check_word("store-head", ts[i], dram_read64(a), vmem_sig(c->region, ch[k], 0));
-      bad += check_word("store-tail", ts[i], dram_read64(a + T - 8), vmem_sig(c->region, ch[k], 1));
+  for (unsigned k = 0; k < c->position_count; k++) {
+    const dma_probe_position *p = &c->positions[k];
+    if (p->is_load) {
+      bad += check_word(i, "load-head", k, vmem_read64(p->vmem), dram_sig(i, k, 0));
+      bad += check_word(i, "load-tail", k, vmem_read64(p->vmem + p->size - 8), dram_sig(i, k, 1));
+    } else {
+      uint64_t ends[2] = {p->dram, last_block(p)};
+      for (unsigned e = 0; e < 2; e++) {
+        bad += check_word(i, e ? "store-last-head" : "store-first-head", k, dram_read64(ends[e]), vmem_sig(i, k, 0));
+        bad += check_word(i, e ? "store-last-tail" : "store-first-tail", k, dram_read64(ends[e] + p->size - 8),
+                          vmem_sig(i, k, 1));
+      }
     }
   }
+  if (c->kind == 1) {
+    *probe = vmem_read32(DMA_PROBE_RESULT_VMEM);
+    *phase = vmem_read32(DMA_PROBE_RESULT_VMEM + 4);
+    /* both written by the stream, the probe inside the phase */
+    bad += check_word(i, "mess-written", 0, *probe == DMA_PROBE_RESULT_SENTINEL || *phase == DMA_PROBE_RESULT_SENTINEL, 0);
+    bad += check_word(i, "mess-order", 0, *probe == 0 || *probe > *phase, 0);
+  }
+  if (c->kind == 2) bad += check_word(i, "round-trips-missing", 0, round_trips(c), 0);
   return bad;
 }
 
 #if DMA_PROBE_PMU
 static int pmu_present(void) {
   uint32_t lo = tile_pmu_read32(TILE_PMU_BASE, PMU_MMIO_INFO), hi = tile_pmu_read32(TILE_PMU_BASE, PMU_MMIO_INFO + 4);
+  if (PMU_INFO_VERSION(lo) == PMU_MMIO_VERSION && PMU_INFO_COUNT(lo) == TILE_PMU_COUNTER_COUNT &&
+      PMU_INFO_WIDTH(hi) == TILE_PMU_COUNTER_BITS)
+    return 1;
   emit("DMA PROBE PMU INFO"); field("version", PMU_INFO_VERSION(lo)); field("count", PMU_INFO_COUNT(lo));
   field("width", PMU_INFO_WIDTH(hi)); emit("\n");
-  return PMU_INFO_VERSION(lo) == PMU_MMIO_VERSION && PMU_INFO_COUNT(lo) == TILE_PMU_COUNTER_COUNT &&
-         PMU_INFO_WIDTH(hi) == TILE_PMU_COUNTER_BITS;
+  return 0;
 }
 
-static int always_printed(const char *name) {
-  return !strncmp(name, "dma.", 4) || !strncmp(name, "core.", 5) || !strcmp(name, "imem.observation_cycles");
+static unsigned pmu_expect(unsigned i, unsigned id, uint64_t want) {
+  if (pmu[id] == want) return 0;
+  emit("DP PMU "); number(i); emit(" "); emit(pmu_keys[id]); field("got", pmu[id]); field("want", want); emit("\n");
+  return 1;
 }
 
-static unsigned pmu_report(const dma_probe_case *c) {
-  unsigned printed = 0, omitted = 0;
-  for (unsigned i = 0; i < TILE_PMU_COUNTER_COUNT; i++) pmu[i] = tile_pmu_read_counter(TILE_PMU_BASE, i);
-  for (unsigned i = 0; i < TILE_PMU_COUNTER_COUNT; i++) {
-    if (!DMA_PROBE_PMU_ALL && !pmu[i] && !always_printed(pmu_names[i])) { omitted++; continue; }
-    emit("ATLAS PMU "); emit(pmu_names[i]); emit(" "); number(pmu[i]); emit("\n");
-    printed++;
-  }
-  emit("DMA PROBE PMU"); field("region", c->region); field("printed", printed); field("omitted_zero", omitted);
-  emit("\n");
-  /* Each transaction is one TileLink beat (DMA.scala TileLinkAdapter: size = log2(beatBytes)). */
-  const uint64_t beat = DMA_PROBE_BEAT_BYTES;
+/* Each transaction is one TileLink beat (DMA.scala TileLinkAdapter: size = log2(beatBytes)). */
+static unsigned pmu_check(const dma_probe_case *c, unsigned i) {
+  const uint64_t beat = DMA_PROBE_BEAT_BYTES, beats = (c->read_bytes + c->write_bytes) / beat;
   unsigned bad = 0;
-  bad += pmu[TILE_PMU_EVENT_DMA_READ_BYTES_COMPLETED] != c->read_bytes;
-  bad += pmu[TILE_PMU_EVENT_DMA_WRITE_BYTES_COMPLETED] != c->write_bytes;
-  bad += pmu[TILE_PMU_EVENT_DMA_COMMANDS] != (uint64_t)c->load_transfers + c->store_transfers;
-  bad += pmu[TILE_PMU_EVENT_DMA_READ_TRANSACTIONS_ISSUED] != c->read_bytes / beat;
-  bad += pmu[TILE_PMU_EVENT_DMA_READ_TRANSACTIONS_COMPLETED] != c->read_bytes / beat;
-  bad += pmu[TILE_PMU_EVENT_DMA_WRITE_TRANSACTIONS_ISSUED] != c->write_bytes / beat;
-  bad += pmu[TILE_PMU_EVENT_DMA_WRITE_TRANSACTIONS_COMPLETED] != c->write_bytes / beat;
-  bad += pmu[TILE_PMU_EVENT_DMA_BEATS_COMPLETED] != (c->read_bytes + c->write_bytes) / beat;
+  bad += pmu_expect(i, RB, c->read_bytes);
+  bad += pmu_expect(i, WB, c->write_bytes);
+  bad += pmu_expect(i, CMD, c->commands);
+  bad += pmu_expect(i, RI, c->read_bytes / beat);
+  bad += pmu_expect(i, RC, c->read_bytes / beat);
+  bad += pmu_expect(i, WI, c->write_bytes / beat);
+  bad += pmu_expect(i, WC, c->write_bytes / beat);
+  bad += pmu_expect(i, BI, beats);
+  bad += pmu_expect(i, BC, beats);
   return bad;
 }
 #endif
 
 static atlas_host host;
 
-/* Returns the case's failure count; *fatal is set when Atlas may still be running. */
-static unsigned run_case(const dma_probe_case *c, int *fatal) {
-  unsigned bad = 0;
-  emit("DMA PROBE BEGIN "); number(c->region); emit(" "); emit(c->name);
-  field("read_bytes", c->read_bytes); field("write_bytes", c->write_bytes);
-  field("transfers", (uint64_t)c->load_transfers + c->store_transfers);
-  field("transfer_bytes", DMA_PROBE_TRANSFER_BYTES); field("channels", DMA_PROBE_CHANNELS);
-  field("words", c->word_count); emit("\n");
-  prepare(c);
+/* Runs case i (1-based); returns its failure count. *fatal is set when Atlas may still be running. */
+static unsigned run_case(const dma_probe_case *c, unsigned i, int *fatal) {
+  unsigned bad = 0, pmu_bad = 0, data_bad = 0;
+  uint32_t probe = 0, phase = 0;
+  prepare(c, i);
   atlas_host_buffer buffers[2];
   size_t nbuf = 0;
-  if (c->read_bytes) buffers[nbuf++] = (atlas_host_buffer){c->read_base, (size_t)c->read_bytes, ATLAS_HOST_DEVICE_READ};
-  if (c->write_bytes) buffers[nbuf++] = (atlas_host_buffer){c->write_base, (size_t)c->write_bytes, ATLAS_HOST_DEVICE_WRITE};
+  if (c->read_span) buffers[nbuf++] = (atlas_host_buffer){c->read_lo, (size_t)c->read_span, ATLAS_HOST_DEVICE_READ};
+  if (c->write_span) buffers[nbuf++] = (atlas_host_buffer){c->write_lo, (size_t)c->write_span, ATLAS_HOST_DEVICE_WRITE};
   int rc = atlas_host_load_raw(&host, c->words, c->word_count);
 #if DMA_PROBE_PMU
   if (!rc) {
@@ -225,68 +284,66 @@ static unsigned run_case(const dma_probe_case *c, int *fatal) {
     tile_pmu_enable(TILE_PMU_BASE, 1);
   }
 #endif
-  uint64_t begin = cycles(0), end = begin;
+  uint64_t begin = cycles(), end = begin;
+  uint64_t deadline = begin + c->timeout;
+  if (deadline > DMA_PROBE_DEADLINE_CYCLE) deadline = DMA_PROBE_DEADLINE_CYCLE;
   if (!rc) rc = atlas_host_start(&host, buffers, nbuf);
   if (!rc) {
     for (;;) {
       rc = atlas_host_poll(&host);
-      end = cycles(0);
+      end = cycles();
       if (rc != ATLAS_HOST_BUSY) break;
-      if (end - begin > DMA_PROBE_TIMEOUT_CYCLES) { rc = ATLAS_HOST_TIMEOUT; *fatal = 1; break; }
-      while (cycles(0) - end < DMA_PROBE_POLL_SPACING) {}
+      if (end > deadline) { rc = ATLAS_HOST_TIMEOUT; *fatal = 1; break; }
+      while (cycles() - end < DMA_PROBE_POLL_SPACING) {}
     }
     if (rc == ATLAS_HOST_BAD_HALT) *fatal = 1;
   }
 #if DMA_PROBE_PMU
   tile_pmu_enable(TILE_PMU_BASE, 0);
   tile_pmu_command(TILE_PMU_BASE, PMU_COMMAND_SNAPSHOT);   /* a timed-out window is still a valid measurement */
+  for (unsigned k = 0; k < NPMU; k++) pmu[k] = tile_pmu_read_counter(TILE_PMU_BASE, pmu_ids[k]);
+  pmu_bad = pmu_check(c, i);
 #endif
-  emit("TL100 TRACE REGION "); number(c->region); emit(" CYCLE "); number(begin); emit("\n");
-  emit("TL100 TRACE REGION 0 CYCLE "); number(end); emit("\n");
-  emit("ATLAS STATUS "); number((uint64_t)rc); emit(" CYCLES "); number(end - begin); emit("\n");
-  if (rc) {
-    emit("DMA PROBE ATLAS"); field("result", (uint64_t)rc);
-    field("status", host.mmio.read32(0, ATLAS_CSR_BASE + ATLAS_CSR_STATUS));
-    field("pc", host.mmio.read32(0, ATLAS_CSR_BASE + ATLAS_CSR_PC)); emit("\n");
-    bad++;
+  if (!rc) data_bad = verify_data(c, i, &probe, &phase);
+  bad = (rc != 0) + pmu_bad + data_bad;
+  emit("DP "); number(i); emit(" "); emit(c->name); field("W", end - begin);
+#if DMA_PROBE_PMU
+  field("rb", pmu[RB]); field("wb", pmu[WB]); field("ti", pmu[RI] + pmu[WI]); field("rc", pmu[RC]);
+  field("wc", pmu[WC]); field("ac", pmu[AC]); field("oc", pmu[OC]); field("rw", pmu[RW]); field("bp", pmu[BP]); field("sat", pmu[SAT]);
+  field("lim", pmu[LIM]); field("rl", pmu[RL]); field("wl", pmu[WL]);
+  if (c->histogram) {
+    unsigned first = c->histogram == 1 ? RH0 : WH0;
+    emit(" h=");
+    for (unsigned k = 0; k < 8; k++) { if (k) emit(","); number(pmu[first + k]); }
+    uint64_t count = c->histogram == 1 ? pmu[RC] : pmu[WC], sum = c->histogram == 1 ? pmu[RL] : pmu[WL];
+    tenths("lat", count ? sum * 10 / count : 0);
   }
-  uint64_t rd = c->read_bytes, wr = c->write_bytes, active = 0;
-#if DMA_PROBE_PMU
-  unsigned pmu_bad = pmu_report(c);
-  bad += pmu_bad;
-  rd = pmu[TILE_PMU_EVENT_DMA_READ_BYTES_COMPLETED];
-  wr = pmu[TILE_PMU_EVENT_DMA_WRITE_BYTES_COMPLETED];
-  active = pmu[TILE_PMU_EVENT_DMA_ACTIVE_CYCLES];
+#else
+  field("rb", c->read_bytes); field("wb", c->write_bytes);   /* requested: no PMU on this SoC */
 #endif
-  unsigned data_bad = rc ? 0 : verify_data(c);
-  bad += data_bad;
-  emit("DMA PROBE RESULT "); number(c->region); emit(" "); emit(c->name);
-  field("cycles", end - begin); field("read_bytes", rd); field("write_bytes", wr);
-  rate("read_B_per_cycle", rd, end - begin); rate("write_B_per_cycle", wr, end - begin);
-  rate("total_B_per_cycle", rd + wr, end - begin);
-#if DMA_PROBE_PMU
-  field("dma_active_cycles", active); rate("total_B_per_active_cycle", rd + wr, active);
-#endif
-  emit(DMA_PROBE_PMU ? " bytes=pmu\n" : " bytes=requested\n");
-  emit("DMA PROBE CHECK "); number(c->region); emit(" "); emit(c->name); emit(bad ? " FAIL" : " PASS");
-#if DMA_PROBE_PMU
-  field("pmu_mismatches", pmu_bad);
-#endif
-  field("data_mismatches", data_bad); emit("\n");
-  emit("DMA PROBE END "); number(c->region); emit(" "); emit(c->name); emit("\n");
+  if (c->kind == 1) { field("pr", probe); field("ph", phase); }
+  if (c->kind == 2 && !rc) {
+    tenths("rt", rt_stats.mean10); tenths("sd", rt_stats.sd10);
+    field("min", rt_stats.min); field("p50", rt_stats.p50); field("max", rt_stats.max);
+  }
+  if (bad) {
+    emit(" FAIL"); field("st", (uint64_t)(unsigned)rc); field("pmu", pmu_bad); field("data", data_bad);
+    if (rc) { field("status", host.mmio.read32(0, ATLAS_CSR_BASE + ATLAS_CSR_STATUS));
+              field("pc", host.mmio.read32(0, ATLAS_CSR_BASE + ATLAS_CSR_PC)); }
+    emit("\n");
+  } else {
+    emit(" ok\n");
+  }
   return bad;
 }
 
 int main(void) {
-  emit("DMA PROBE START"); field("cases", DMA_PROBE_CASES); field("bytes_per_case", DMA_PROBE_BYTES_PER_CASE);
-  field("transfer_bytes", DMA_PROBE_TRANSFER_BYTES); field("channels", DMA_PROBE_CHANNELS);
-  field("pmu", DMA_PROBE_PMU); field("pmu_all", DMA_PROBE_PMU_ALL); emit("\n");
-  unsigned failed = 0;
-  int fatal = 0;
+  emit("DMA PROBE START build=" DMA_PROBE_BUILD_ID); field("cases", DMA_PROBE_CASES); field("pmu", DMA_PROBE_PMU);
+  emit("\n");
 #if DMA_PROBE_PMU
   if (!pmu_present()) {
     emit("DMA PROBE FAIL tile PMU at 0x41000 is not the 228-counter TL100 PMU\n");
-    return 64;
+    return 200;
   }
 #endif
   atlas_host_map map = {ATLAS_IMEM_BASE, ATLAS_CSR_BASE, ATLAS_IMEM_BYTES};
@@ -294,14 +351,23 @@ int main(void) {
   atlas_host_memory memory = {0, sync_buffer, 0};
   if (atlas_host_init(&host, map, mmio, memory) != ATLAS_HOST_OK) {
     emit("DMA PROBE FAIL atlas_host_init\n");
-    return 65;
+    return 201;
   }
-  for (unsigned i = 0; i < DMA_PROBE_CASES && !fatal; i++)
-    if (run_case(&dma_probe_cases[i], &fatal)) failed |= 1u << i;
-  emit("TL100 TRACE PROGRAM_RETURNED CYCLE "); number(cycles(0)); emit("\n");
-  emit(failed || fatal ? "DMA PROBE COMPLETE FAIL" : "DMA PROBE COMPLETE PASS");
-  field("failed_case_mask", failed); emit("\n");
-  if (failed || fatal) return (int)(failed | (fatal ? 8u : 0u));
+  unsigned failed = 0;
+  int fatal = 0, stopped = 0;
+  for (unsigned i = 0; i < DMA_PROBE_CASES && !fatal; i++) {
+    uint64_t now = cycles();
+    if (now > DMA_PROBE_STOP_CYCLE) {
+      emit("DP STOP "); number(i + 1); field("cycle", now); emit("\n");
+      stopped = 1;
+      break;
+    }
+    if (run_case(&dma_probe_cases[i], i + 1, &fatal)) failed++;
+  }
+  int pass = !failed && !fatal && !stopped;
+  emit(pass ? "DMA PROBE COMPLETE PASS" : "DMA PROBE COMPLETE FAIL");
+  field("failed", failed); field("stopped", (uint64_t)(stopped | fatal)); field("cycle", cycles()); emit("\n");
+  if (!pass) return (int)((failed > 99 ? 99 : failed) + ((stopped || fatal) ? 100u : 0u));
   emit("ATLAS COMPLETE\n");
   return 0;
 }

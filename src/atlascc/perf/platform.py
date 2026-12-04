@@ -672,10 +672,12 @@ def markdown(platform):
                   '| --- | --- | --- | --- | --- |']
         for m in other:
             parts = [] if m.get('value') is None else [_fmt(m['value'])]
-            for k in ('read', 'write'):
+            for k in ('read', 'write', 'mixed'):
                 x = m.get(k)
-                if isinstance(x, dict):
-                    parts.append(f'{k} ' + ', '.join(f'{key}: {_fmt(value)}' for key, value in x.items()))
+                if isinstance(x, dict):   # one level (key: value) or two (key: {key: value}, shown as key [values])
+                    parts.append(f'{k} ' + ', '.join(
+                        f'{key} [' + ' '.join(f'{_fmt(v)}' for v in value.values()) + ']' if isinstance(value, dict)
+                        else f'{key}: {_fmt(value)}' for key, value in x.items()))
                 elif x is not None:
                     parts.append(f'{k} {_fmt(x)}')
             lines.append(f'| `{m["quantity"]}` ({m["id"]}) | {"; ".join(parts)} | {m["unit"]} | {m["status"]} | '
