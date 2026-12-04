@@ -10,11 +10,11 @@ source ./activate
 scripts/tl100-optimized atlascc deploy /absolute/path/to/export -o /absolute/path/to/fresh-kit
 ```
 
-Full TinyLlama needs its authenticated prefill, decode, checkpoint reference and staged platform input. The F2 PMU package additionally requires the hardware image's generated headers. The opt-in wrapper enables eight-output grouping, compact instruction residency, shared-KV attention, packed live rows, banked staging and forwarding of the first BF16 partial sum. It scopes the settings to its child process.
+Full TinyLlama needs its authenticated prefill, decode, checkpoint reference and staged platform input. For a precompiled FireSim payload with guest cycle timing, add `--cycles-only` to that command. It uses the staged TL100 memory map, clock and the standard exactness gate. Per-unit PMU collection requires the hardware image's three generated headers. The opt-in wrapper enables eight-output grouping, compact instruction residency, shared-KV attention, packed live rows, banked staging and forwarding of the first BF16 partial sum. It scopes the settings to its child process.
 
 ## Measured deployment preset
 
-Across 22-layer TinyLlama prefill and one decode, the preset used 11,176 launches, 1,655,929,396 modeled device cycles, 2,257,666,048 device DMA bytes and 70,200 instruction-upload bytes. Relative to the earlier qualified singleton baseline these are reductions of 68.9%, 49.3%, 43.3% and 99.8%. Read traffic fell 44.7% and write traffic grew 30.4%. Both runs used identical reference tensors. The rebased original matched all 90 outputs. The one-byte mutation changed all 90, and both sets of 90 hashes match the original performance branch. [Qualification receipt](../sources/atlas-mlir/docs/measurements/tl100-efficiency-atlascc-main.json)
+Across 22-layer TinyLlama prefill and one decode, the preset used 11,176 launches, 1,655,929,396 modeled device cycles, 2,257,666,048 device DMA bytes and 70,200 instruction-upload bytes. Relative to the earlier qualified singleton baseline these are reductions of 68.9%, 49.3%, 43.3% and 99.8%. Read traffic fell 44.7% and write traffic grew 30.4%. Both runs used identical reference tensors. The rebased original matched all 90 outputs. The one-byte mutation changed all 90, and both sets of 90 hashes match the original performance branch. [Qualification receipt](https://github.com/ucb-bar/atlas-mlir/blob/1af9e56/docs/measurements/tl100-efficiency-atlascc-main.json)
 
 Use the preset for full TinyLlama measurements. The historical counted-region runtime, token-quantizer batching, displaced VMEM pointers and prototype output slicing have no demonstrated incremental full-session benefit on this deployment. They are outside the preset.
 

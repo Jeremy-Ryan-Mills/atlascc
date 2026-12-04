@@ -137,7 +137,8 @@ def plan(bundle, elf='chip.elf', *, simulate=False):
     if not {'manifest.json', 'memory-plan.json'} <= names:
         raise ValueError('deployment is missing its manifest or memory plan; redeploy it')
     manifest = json.loads(manifest_bytes)
-    f2_pmu = manifest['runner'].get('target') == 'f2-pmu'
+    target = manifest['runner'].get('target')
+    f2_pmu = target == 'f2-pmu'
     prefix = 'simulation/' if f2_pmu and simulate else ''
     loader_name = prefix + 'loader-manifest.json'
     if not {loader_name, prefix + elf} <= names:
@@ -204,7 +205,7 @@ def plan(bundle, elf='chip.elf', *, simulate=False):
             or sorted(groups['prefill'] + groups['decode']) != sorted(row['index'] for row in ranges)):
         raise ValueError('phase groups differ from the packaged outputs')
     return dict(board=loader['soc']['identity'], ddr=dict(address=base, bytes=size), entry=loader['entry'], rows=rows, raw=raw,
-                elf=prefix + elf, requires_f2=f2_pmu and not simulate,
+                elf=prefix + elf, requires_f2=target in ('f2-pmu', 'f2-cycles-only') and not simulate,
                 tohost=tohost(raw), hash_ranges=ranges, tag=manifest['runner']['record_tag'],
                 phases=groups, timeout_cycles=cycles, manifest_sha256=_sha(manifest_bytes))
 
@@ -284,7 +285,7 @@ def execute(bundle, transport, logs, *, negative=False, simulate=False):
     elf = 'negative/chip.elf' if negative else 'chip.elf'
     run = plan(bundle, elf, simulate=simulate)
     if run['requires_f2']:
-        raise ValueError('the f2-pmu ELF requires the TL200 FireSim package runner')
+        raise ValueError('the FireSim ELF requires its matching FireSim package runner')
     if run['tohost'] is None and transport.requires_tohost:
         raise ValueError('board DDR runs need the tohost exit build: without it the outputs may stay in the cache')
     logs.mkdir(parents=True)

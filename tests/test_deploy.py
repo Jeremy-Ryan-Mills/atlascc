@@ -43,12 +43,18 @@ class DeployTests(unittest.TestCase):
             for flags in ([], ['--allow-host-vector']):
                 self.assertEqual(cli.main([*args, *flags]), 0)
                 deploy.assert_called_with(export=str(self.export), jtag=True, out=str(self.out),
-                                          allow_host_vector=bool(flags), runner_tools=cli.tools())
+                                          allow_host_vector=bool(flags), cycles_only=False, runner_tools=cli.tools())
         for removed in (['--precision-policy', 'policy.json'], ['--clock-mhz', '500'], ['--oot']):
             with patch.object(b, 'deploy') as deploy, contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as result:
                 cli.main([*args, *removed])
             self.assertEqual(result.exception.code, 2)
             deploy.assert_not_called()
+
+    def test_cycles_only_requires_selected_platform(self):
+        with contextlib.redirect_stderr(io.StringIO()) as error:
+            self.assertEqual(cli.main(['deploy', str(self.export), '-o', str(self.out), '--cycles-only']), 1)
+        self.assertIn('cycles-only requires the staged TL100 FireSim DDR profile', error.getvalue())
+        self.assertFalse(self.out.exists())
 
     def test_cli_refuses_host_vector_by_default(self):
         entry = 0x80000000
